@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Instrument_Sans, Newsreader } from "next/font/google";
+import { GoeistSerifRegular } from "goeist/font/serif/regular";
 import "./globals.css";
 import { getConfig } from "@/lib/config";
 import ThemeProvider from "@/components/ThemeProvider";
 import TabNav from "@/components/TabNav";
+import RouteFade from "@/components/RouteFade";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const sourceSerif = Source_Serif_4({
+// One set of faces for the whole site, by role (see docs/blog-design.md):
+// titles in Newsreader, running text in Goeist Serif, small UI text in Instrument Sans.
+const newsreader = Newsreader({
   subsets: ["latin"],
-  variable: "--font-source-serif",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-newsreader",
   display: "swap",
 });
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = getConfig();
@@ -42,7 +48,7 @@ const TAB_BOOTSTRAP =
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const config = getConfig();
   return (
-    <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${GoeistSerifRegular.variable} ${newsreader.variable} ${instrument.variable}`} suppressHydrationWarning>
       <head>
         {/* Pick the home page's view from the URL before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: TAB_BOOTSTRAP }} />
@@ -51,7 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <ThemeProvider>
           <div id="top" className="h-1 bg-crimson" />
           <TabNav items={config.navigation} />
-          {children}
+          <RouteFade>{children}</RouteFade>
         </ThemeProvider>
       </body>
     </html>

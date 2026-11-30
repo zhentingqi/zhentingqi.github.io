@@ -26,6 +26,9 @@ export function tabHref(tab: TabId): string {
 export function goToTab(tab: TabId) {
     const url = tab === 'about' ? window.location.pathname + window.location.search : `#${tab}`;
     window.history.pushState(null, '', url);
+    // From the first switch on, a view fades in when it is shown (globals.css). Not before, so
+    // the page does not animate when it loads.
+    document.documentElement.dataset.tabAnim = '';
     window.dispatchEvent(new Event(TAB_EVENT));
 }
 

@@ -17,6 +17,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.18.1",
     "github-slugger": "^2.0.0",
+    "goeist": "^0.1.0",
     "gray-matter": "^4.0.3",
     "image-size": "^1.2.1",
     "katex": "^0.16.47",

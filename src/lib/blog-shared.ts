@@ -45,7 +45,12 @@ export interface PostMeta {
     date: string;
     type: PostType;
     tags: string[];
-    cover?: string;
+    /**
+     * The post's preview picture with its title on it (`public/blogs/<slug>/card.jpg`, drawn by
+     * scripts/make_social_card.py). Shown for links to the post and in the Blogs gallery.
+     */
+    card?: string;
+    /** A picture to show instead while the post has no card. */
     thumb?: string;
     /** Listed under the title, with affiliations when given. */
     authors: PostAuthor[];

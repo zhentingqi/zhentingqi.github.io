@@ -11,11 +11,18 @@ interface TocItem {
     number?: string;
 }
 
-/** From this width up the open panel sits in the free left margin and can stay open while reading. */
-const PINNED_QUERY = '(min-width: 1440px)';
+/**
+ * From these widths up the open panel and its button fit in the free left margin, so the panel
+ * can stay open while reading. A post without margin notes is centered and has a wider margin.
+ * Keep in step with the media queries on `.b-toc-backdrop` in blog.css.
+ */
+const PINNED_CENTERED = '(min-width: 1440px)';
+const PINNED_WITH_MARGIN = '(min-width: 1560px)';
 
 /**
- * A button fixed at the left edge that opens the table of contents as a side panel.
+ * The table of contents: a button at the left edge with a panel attached to its left. The two
+ * slide as one piece, so opening the panel carries the button out with it and the same button
+ * closes it. The panel is only as tall as its list, up to the height of the window.
  * The section being read is marked. On narrow screens the panel overlays the page and
  * closes after a jump; on very wide screens it stays open beside the text while the reader
  * jumps between sections. A click anywhere outside the panel closes it at any width.
@@ -85,47 +92,46 @@ export default function TocDrawer({ items }: { items: TocItem[] }) {
     // Jumping to a section scrolls there smoothly. On narrow screens the panel gets out of the way first.
     const onJump = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (!window.matchMedia(PINNED_QUERY).matches) close(false);
+        const pinned = button.current?.closest('.b-centered') ? PINNED_CENTERED : PINNED_WITH_MARGIN;
+        if (!window.matchMedia(pinned).matches) close(false);
         scrollToSection(event, id);
     };
 
     return (
         <>
-            <button
-                ref={button}
-                type="button"
-                className="b-toc-btn"
-                aria-expanded={open}
-                aria-controls="post-toc"
-                onClick={() => setOpen((value) => !value)}
-            >
-                <TableOfContents size={18} strokeWidth={1.5} aria-hidden="true" />
-                <span>Contents</span>
-            </button>
-
             <div className={`b-toc-backdrop${open ? ' is-open' : ''}`} onClick={() => close(false)} aria-hidden="true" />
 
-            <nav ref={panel} id="post-toc" className={`b-toc-panel${open ? ' is-open' : ''}`} aria-label="Table of contents" inert={!open}>
-                <div className="b-toc-head">
-                    <span>Contents</span>
-                    <button type="button" className="b-icon-btn" aria-label="Close contents" onClick={() => close()}>
-                        <X size={18} strokeWidth={1.5} />
-                    </button>
-                </div>
-                <ol>
-                    {items.map((item) => (
-                        <li key={item.id} className={`lv-${item.level}`}>
-                            <a href={`#${item.id}`} aria-current={item.id === active ? 'location' : undefined} onClick={(event) => onJump(event, item.id)}>
-                                <span className="b-toc-num">{item.number}</span>
-                                {item.text}
-                            </a>
-                        </li>
-                    ))}
-                </ol>
-                <a href="#top" className="b-toc-top" onClick={(event) => onJump(event, 'top')}>
-                    Back to top
-                </a>
-            </nav>
+            <div className={`b-toc${open ? ' is-open' : ''}`}>
+                <nav ref={panel} id="post-toc" className="b-toc-panel" aria-label="Table of contents" inert={!open}>
+                    <p className="b-toc-head">Contents</p>
+                    <ol>
+                        {items.map((item) => (
+                            <li key={item.id} className={`lv-${item.level}`}>
+                                <a href={`#${item.id}`} aria-current={item.id === active ? 'location' : undefined} onClick={(event) => onJump(event, item.id)}>
+                                    <span className="b-toc-num">{item.number}</span>
+                                    {item.text}
+                                </a>
+                            </li>
+                        ))}
+                    </ol>
+                    <a href="#top" className="b-toc-top" onClick={(event) => onJump(event, 'top')}>
+                        Back to top
+                    </a>
+                </nav>
+
+                <button
+                    ref={button}
+                    type="button"
+                    className="b-toc-btn"
+                    aria-expanded={open}
+                    aria-controls="post-toc"
+                    aria-label={open ? 'Close contents' : 'Contents'}
+                    onClick={() => setOpen((value) => !value)}
+                >
+                    {open ? <X size={18} strokeWidth={1.5} aria-hidden="true" /> : <TableOfContents size={18} strokeWidth={1.5} aria-hidden="true" />}
+                    {!open && <span>Contents</span>}
+                </button>
+            </div>
         </>
     );
 }

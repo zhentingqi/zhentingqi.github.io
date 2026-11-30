@@ -32,16 +32,25 @@ Raster figures keep a white plate in dark mode so plots from papers stay legible
 
 | Role | Font | Desktop | Phone |
 |---|---|---|---|
-| Body | STIX Two Text 400 | 18.5px / 1.6 | 18px / 1.6 |
+| Body | Goeist Serif 400 | 17px / 1.6 | 16.5px / 1.6 |
 | Post title | Newsreader 500 | 44px / 1.04 | 31px / 1.08 |
 | Section heading (h2) | Newsreader 500 | 26px / 1.15 | 23px / 1.2 |
 | Subheading (h3) | Newsreader 500 italic | 21px / 1.25 | 19px / 1.3 |
 | UI, metadata, captions, notes | Instrument Sans 400/600 | 13px / 1.5 | 13px / 1.5 |
 | Code | JetBrains Mono 400 | 13.5px / 1.6 | 13px / 1.6 |
 
-The body face is the closest open-source match to Anthropic's blog serif (a proprietary face
-that cannot be self-hosted); it runs slightly small on the body, so it is set one point larger
-than the titles' scale would suggest. Chinese names and stray CJK fall back to the system Songti / Noto Serif CJK.
+The whole site, home page included, uses the same three faces by role: Newsreader for titles
+and headings, Goeist Serif for running text, Instrument Sans for small UI text (the top bar,
+dates and labels, badges, buttons, captions, tables, the byline, footers). JetBrains Mono appears
+only where there is code. The root layout loads the three; on the home page they are the Tailwind
+classes `font-serif`, the default body face, and `font-sans`. The one exception is the name at the
+top of the home page, which is set in Goeist Serif at display size.
+
+Goeist Serif (npm `goeist`) is a rounded take on Geist Serif. It has one weight and no italic, so
+bold and italic in the running text are synthesized by the browser; keep small bold labels in
+Instrument Sans, which has real weights. Its letters are large for their point size, so the body
+is set smaller than the titles' scale would suggest. Chinese names and stray CJK fall back to
+the system Songti / Noto Serif CJK.
 
 ## Layout
 
@@ -50,7 +59,7 @@ than the titles' scale would suggest. Chinese names and stray CJK fall back to t
   belong to. Below that, the margin column disappears and a note opens in place when its
   number is tapped.
 - A post with no notes or citations has nothing for the margin column, so its text is centered
-  instead: a 730px column in the middle of the page, set in 19px type on wide screens.
+  instead: a 730px column in the middle of the page, set in 17.5px type on wide screens.
 - Figures and videos are set at the width of the text. `wide` is available for one that needs
   all 880px, but posts do not use it by default.
 - Phone gutters are 20px. Display math, tables, and code scroll horizontally inside their own
@@ -62,13 +71,21 @@ than the titles' scale would suggest. Chinese names and stray CJK fall back to t
   the theme toggle. It is rendered by the root layout, so it never changes or reloads.
 - The home page holds three views under that bar and switches between them in place. About
   has the bio, research, news, and selected publications. Publications lists every paper.
-  Blogs lists every post. The view is kept in the URL hash (`/#publications`, `/#blogs`).
+  Blogs is a gallery of every post: cards two to a row, each with the post's preview picture
+  (its card, see "Link previews" below), date, title and description; with an odd number of posts the
+  newest takes a full row. The view is kept in the URL hash (`/#publications`, `/#blogs`).
+  Switching is animated: the underline in the bar slides to the new tab and the view fades up.
+  Moving between pages (into a post from the gallery, or back) fades the new page in the same
+  way. Nothing animates when a page first loads.
 - A post opens under the same bar, with Blogs marked. It has a kicker, title, standfirst,
   metadata, then an inline two-column contents block. A 2px crimson line at the top of the
   viewport shows reading progress. A Contents button fixed at the left (bottom-left on
-  phones) opens the table of contents as a side panel with the current section marked; from
-  1440px up the panel fits in the margin and stays open across jumps. A click anywhere outside
-  the panel closes it at every width.
+  phones) opens the table of contents with the current section marked. Button and panel are one
+  piece: the panel slides in from the left edge and carries the button with it, and the same
+  button closes it. The panel is only as tall as its list, at most two thirds of the window,
+  and scrolls inside. From 1440px up (1560px for a post with margin notes) the pair fits in
+  the margin and stays open across jumps. A click anywhere outside the panel closes it at
+  every width.
 - Footer of a post: references, tags, previous and next. Tag pages live at `/blogs/tags/`.
   There is no separate blog home: `/blogs/` forwards to the Blogs view. Old `/blog/...` addresses forward
   to their `/blogs/...` equivalents.
@@ -98,8 +115,7 @@ date: 2026-11-12
 type: paper          # note | paper | essay | project
 tags: [multi-agent, mechanism design]
 authors: [Zhenting Qi, Yilun Du]  # optional; names from content/people.toml
-cover: /blogs/<slug>/cover.png    # optional, shown when the post leads the home page
-thumb: /blogs/<slug>/thumb.png    # optional, shown in lists
+thumb: /blogs/<slug>/thumb.png    # optional: shown in the gallery while the post has no card
 ---
 ```
 
@@ -112,11 +128,13 @@ homepage: other sites open in a new tab, and the name turns crimson on hover. An
 as `{ name, affiliation, avatar, url }` covers a one-off guest or a different affiliation on a
 single post.
 
-Link previews: `python3 scripts/make_social_card.py <slug>` draws `public/blogs/<slug>/card.jpg`
-(1200x630), the picture X, Slack and iMessage show for the post's URL. The default `art` style
-sets the title and authors over the post's cover; `--style paper` is the blog's own look for a
-post without a cover. The title is on the picture because X shows the picture alone. Run it
-again when the title, the authors or the cover change. Without a card the cover is used.
+Link previews: every post has one preview picture, `public/blogs/<slug>/card.jpg` (1200x630),
+with its title and authors on it. It is the picture X, Slack and iMessage show for the post's
+URL, and the post's card in the Blogs gallery. `python3 scripts/make_social_card.py <slug>
+--art picture.jpg` draws it over a background picture; without `--art` it draws the blog's own
+paper look. The background picture is not kept on the site, only the finished card. The title
+is on the picture because X shows the picture alone. Run the script again when the title or
+the authors change.
 
 Headings are numbered automatically: `##` gets 1, 2, 3, `###` gets 1.1, and `####` gets 1.1.1.
 Acknowledgements, Citation, References and appendices are left unnumbered. The contents block

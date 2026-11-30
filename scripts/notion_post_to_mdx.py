@@ -229,7 +229,6 @@ front = "\n".join([
     "type: essay",
     "tags: [multi-agent, collective intelligence, scaling]",
     f"authors: [{', '.join(authors)}]",
-    f"cover: {BASE}/cover.jpg",
     "---",
     "",
     "",

@@ -1,21 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Instrument_Sans, JetBrains_Mono, Newsreader, STIX_Two_Text } from 'next/font/google';
+import { JetBrains_Mono } from 'next/font/google';
 import 'katex/dist/katex.min.css';
 import './blog.css';
 import { getBlogConfig } from '@/lib/blog';
 
-const newsreader = Newsreader({
-    subsets: ['latin'],
-    style: ['normal', 'italic'],
-    axes: ['opsz'],
-    variable: '--font-newsreader',
-    display: 'swap',
-});
-// Body text. The closest open-source match to the serif Anthropic uses for its blog body,
-// which is a proprietary face and cannot be self-hosted.
-const stix = STIX_Two_Text({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-stix', display: 'swap' });
-const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' });
+// Newsreader (titles), Goeist Serif (text) and Instrument Sans (small UI text) are loaded by the
+// root layout for the whole site; only the code face is specific to posts.
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
 export function generateMetadata(): Metadata {
@@ -36,7 +27,7 @@ export default function BlogLayout({ children }: Readonly<{ children: React.Reac
     const year = new Date().getFullYear();
 
     return (
-        <div className={`blog ${newsreader.variable} ${stix.variable} ${instrument.variable} ${jetbrains.variable}`}>
+        <div className={`blog ${jetbrains.variable}`}>
             <div className="b-container">
                 <main>{children}</main>
                 <footer className="b-footer">

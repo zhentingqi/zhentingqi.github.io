@@ -9,7 +9,7 @@ import PublicationList from '@/components/PublicationList';
 import SectionTitle from '@/components/SectionTitle';
 import SiteHeader from '@/components/SiteHeader';
 
-const asideLink = 'text-[0.85rem] text-muted transition-colors hover:text-crimson';
+const asideLink = 'font-sans text-[0.85rem] text-muted transition-colors hover:text-crimson';
 // Space between the top bar and the title of a view that has no portrait header.
 const viewTop = 'pt-10 sm:pt-12';
 
@@ -66,15 +66,7 @@ export default function HomePage() {
 
     const blogs = (
         <section className={viewTop}>
-            <SectionTitle
-                aside={
-                    <a href="/blogs/rss.xml" className={asideLink}>
-                        RSS
-                    </a>
-                }
-            >
-                Blogs
-            </SectionTitle>
+            <SectionTitle>Blogs</SectionTitle>
             {posts.length > 0 ? <BlogList posts={posts} /> : <p className="text-muted">Nothing here yet.</p>}
         </section>
     );

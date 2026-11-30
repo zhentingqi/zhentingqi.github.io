@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Draws the link-preview image of a blog post (the picture X, Slack, iMessage... show for its URL).
 
-    python3 scripts/make_social_card.py <slug> [--style art|paper] [--out FILE]
+    python3 scripts/make_social_card.py <slug> [--art PICTURE] [--style art|paper] [--out FILE]
 
-It writes public/blogs/<slug>/card.jpg, 1200x630. The post page uses that file as its
-og:image / twitter:image when it exists, and falls back to the post's cover otherwise.
+It writes public/blogs/<slug>/card.jpg, 1200x630. That one file is the post's preview picture
+everywhere: its og:image / twitter:image, and its card in the Blogs gallery of the home page.
 
 Two styles:
-  art    the post's cover picture with the title and authors set over it (default when the
-         post has a cover)
+  art    a background picture with the title and authors set over it. Pass the picture with
+         --art (default when --art is given). The picture itself is not kept on the site:
+         only the finished card is. For the collective-intelligence post it is the cover of
+         the Notion page.
   paper  the blog's own look: cream paper, crimson rule, title, author photos
 
 The title and authors come from the post's frontmatter and content/people.toml. The page is
@@ -107,6 +109,7 @@ def build_html(style, post, people, cover):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("slug")
+    parser.add_argument("--art", help="background picture for the art style (any image file)")
     parser.add_argument("--style", choices=["art", "paper"])
     parser.add_argument("--out", help="write here instead of public/blogs/<slug>/card.jpg")
     args = parser.parse_args()
@@ -114,10 +117,10 @@ def main():
     source = ROOT / "content" / "blog" / f"{args.slug}.mdx"
     post = yaml.safe_load(source.read_text(encoding="utf-8").split("---", 2)[1])
     people = {p["name"]: p for p in tomllib.loads((ROOT / "content" / "people.toml").read_text(encoding="utf-8")).get("people", [])}
-    cover = ROOT / "public" / str(post.get("cover", "")).lstrip("/") if post.get("cover") else None
+    cover = pathlib.Path(args.art).expanduser().resolve() if args.art else None
     style = args.style or ("art" if cover else "paper")
     if style == "art" and not (cover and cover.exists()):
-        parser.error("the art style needs a `cover` in the post's frontmatter")
+        parser.error("the art style needs a background picture: pass it with --art")
 
     out = pathlib.Path(args.out) if args.out else ROOT / "public" / "blogs" / args.slug / "card.jpg"
     with tempfile.TemporaryDirectory() as tmp:

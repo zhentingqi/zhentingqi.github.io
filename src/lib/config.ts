@@ -24,6 +24,7 @@ export interface SiteConfig {
         linkedin?: string;
         instagram?: string;
         twitter?: string;
+        wechat_qr?: string;
         [key: string]: string | string[] | undefined;
     };
     navigation: Array<{

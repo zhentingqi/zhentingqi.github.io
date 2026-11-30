@@ -21,9 +21,11 @@
   --code-token-punctuation: var(--muted);
   --code-token-link: var(--crimson);
 
-  /* --serif sets titles and headings; --serif-text sets the running text of a post. */
+  /* --serif sets titles and headings; --serif-text sets the running text of a post. The running
+     text is Goeist Serif, the face of the home page (loaded by the root layout). It has one
+     weight (400) and no italic, so bold and italic in the text are synthesized by the browser. */
   --serif: var(--font-newsreader), 'Iowan Old Style', Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
-  --serif-text: var(--font-stix), 'STIX Two Text', 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', serif;
+  --serif-text: var(--font-goeist-serif-regular), Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', serif;
   --ui: var(--font-instrument), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
   --mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -483,13 +485,13 @@ body:has(.blog) {
   padding-top: 30px;
   counter-reset: sn fig;
   font-family: var(--serif-text);
-  font-size: 18px;
+  font-size: 16.5px;
   line-height: 1.6;
 }
 
 @media (min-width: 640px) {
   .b-prose {
-    font-size: 18.5px;
+    font-size: 17px;
   }
 }
 
@@ -1326,7 +1328,7 @@ span.b-avatar {
   margin-bottom: 10px;
   padding-left: 1.4em;
   text-indent: -1.4em;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -1392,7 +1394,7 @@ span.b-avatar {
 /* The wider column gets slightly larger type, so a line stays a comfortable length. */
 @media (min-width: 900px) {
   .b-centered .b-prose {
-    font-size: 19px;
+    font-size: 17.5px;
   }
 }
 
@@ -1425,11 +1427,29 @@ span.b-avatar {
   scroll-margin-top: 0;
 }
 
-.b-toc-btn {
+/* The button and the panel are one piece that slides in from the left edge: the panel sits to
+   the left of the button, off screen until it is opened, and the button rides out with it. */
+.b-toc {
+  --toc-w: min(300px, calc(100vw - 92px));
+  --toc-gap: 8px;
   position: fixed;
   left: 16px;
   bottom: 16px;
-  z-index: 40;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--toc-gap);
+  pointer-events: none;
+  transform: translateX(calc(-1 * (var(--toc-w) + var(--toc-gap))));
+  transition: transform 0.22s ease;
+}
+
+.b-toc.is-open {
+  transform: none;
+}
+
+.b-toc-btn {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1443,6 +1463,7 @@ span.b-avatar {
   font-family: var(--ui);
   font-size: 13px;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .b-toc-btn:hover {
@@ -1453,12 +1474,12 @@ span.b-avatar {
   display: none;
 }
 
-/* Where the page has a free left margin, the button moves up beside the text. */
+/* Where the page has a free left margin, the pair moves up beside the text. */
 @media (min-width: 1100px) {
-  .b-toc-btn {
+  .b-toc {
     top: 84px;
     bottom: auto;
-    left: max(16px, calc(50% - 480px - 150px));
+    align-items: flex-start;
   }
 }
 
@@ -1483,35 +1504,31 @@ span.b-avatar {
   visibility: visible;
 }
 
+/* Only as tall as its list, and never more than about two thirds of the window: a long list
+   scrolls inside the panel. */
 .b-toc-panel {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 60;
-  width: min(300px, 86vw);
-  padding: 14px 24px 28px;
+  flex: none;
+  width: var(--toc-w);
+  max-height: min(66vh, 600px);
+  max-height: min(66dvh, 600px);
+  padding: 12px 20px 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--paper);
-  border-right: 1px solid var(--rule);
-  transform: translateX(-100%);
+  border: 1px solid var(--rule);
+  pointer-events: auto;
   visibility: hidden;
   /* Hidden only after it has slid out; shown at once when opening, so it can take focus. */
-  transition: transform 0.2s ease, visibility 0s 0.2s;
+  transition: visibility 0s 0.22s;
 }
 
-.b-toc-panel.is-open {
-  transform: none;
+.b-toc.is-open .b-toc-panel {
   visibility: visible;
-  transition: transform 0.2s ease, visibility 0s;
+  transition: visibility 0s;
 }
 
 .b-toc-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 -9px 10px 0;
+  margin: 0 0 8px;
   font-family: var(--ui);
   font-size: 13px;
   color: var(--muted);
@@ -1520,6 +1537,10 @@ span.b-avatar {
 .b-toc-panel ol {
   border-bottom: 1px solid var(--rule);
   padding-bottom: 6px;
+}
+
+.b-toc-panel li.lv-2:first-child {
+  border-top: 0;
 }
 
 .b-toc-panel li {
@@ -1585,7 +1606,7 @@ span.b-avatar {
 
 .b-toc-top {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: 12px;
   font-family: var(--ui);
   font-size: 13px;
   color: var(--muted);
@@ -1595,18 +1616,27 @@ span.b-avatar {
   color: var(--ink);
 }
 
-/* Very wide screens: the panel fits in the margin, so it does not dim or cover the page. */
+/* Very wide screens: the panel and its button fit in the margin, so nothing is dimmed or
+   covered. A centered post (no margin notes) has room for this sooner. Keep in step with the
+   widths in TocDrawer.tsx. */
 @media (min-width: 1440px) {
-  .b-toc-backdrop {
-    display: none;
+  .b-toc {
+    --toc-w: 264px;
   }
 
-  .b-toc-panel {
-    width: 264px;
+  .b-centered .b-toc-backdrop {
+    display: none;
+  }
+}
+
+@media (min-width: 1560px) {
+  .b-toc-backdrop {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .b-toc,
   .b-toc-panel,
   .b-toc-backdrop {
     transition: none;
@@ -1614,8 +1644,7 @@ span.b-avatar {
 }
 
 @media print {
-  .b-toc-btn,
-  .b-toc-panel,
+  .b-toc,
   .b-toc-backdrop {
     display: none;
   }

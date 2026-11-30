@@ -8,7 +8,7 @@ const NAV_OFFSET = 64;
 
 /**
  * The three views of the home page. All of them are in the HTML; only the active one is
- * shown, so switching is instant and nothing is fetched.
+ * shown, so nothing is fetched on a switch. The view coming in fades up briefly (globals.css).
  */
 export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> }) {
     const tab = useTab();

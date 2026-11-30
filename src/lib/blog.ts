@@ -57,12 +57,17 @@ export interface ShareImage {
 /**
  * The picture shown when a post's URL is pasted into X, Slack, iMessage and the like.
  * `public/blogs/<slug>/card.jpg` (drawn by scripts/make_social_card.py, with the title on it)
- * is used when it exists; otherwise the post's cover.
+ * is used when it exists; otherwise the post's `thumb`.
  */
-export function getShareImage(post: Pick<PostMeta, 'slug' | 'cover'>): ShareImage | undefined {
-    const card = `/blogs/${post.slug}/card.jpg`;
-    if (fs.existsSync(path.join(process.cwd(), 'public', card))) return { url: card, width: 1200, height: 630 };
-    return post.cover ? { url: post.cover } : undefined;
+export function getShareImage(post: Pick<PostMeta, 'card' | 'thumb'>): ShareImage | undefined {
+    if (post.card) return { url: post.card, width: 1200, height: 630 };
+    return post.thumb ? { url: post.thumb } : undefined;
+}
+
+/** The site path of a post's card picture, if one has been drawn for it. */
+function findCard(slug: string): string | undefined {
+    const card = `/blogs/${slug}/card.jpg`;
+    return fs.existsSync(path.join(process.cwd(), 'public', card)) ? card : undefined;
 }
 
 /** The site owner's X handle, read from the profile link in config.toml. */
@@ -186,8 +191,8 @@ function readPost(file: string): Post {
         date: toIsoDate(data.date),
         type,
         tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-        cover: data.cover ? String(data.cover) : undefined,
         thumb: data.thumb ? String(data.thumb) : undefined,
+        card: findCard(slug),
         authors: parseAuthors(data.authors),
         readingMinutes: Math.max(1, Math.round(words / 230)),
         lede: stripInline(blocks[0] ?? ''),

@@ -45,8 +45,14 @@
   --color-crimson-deep: var(--crimson-deep);
   --color-crimson-wash: var(--crimson-wash);
 
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, 'Times New Roman', serif;
+  /* Three faces by role, the same ones the blog uses (src/app/blogs/blog.css):
+     --font-serif  titles: Newsreader
+     --font-text   running text: Goeist Serif, a rounded take on Geist Serif with one weight
+                   (400) and no italic, so bold and italic in the text are synthesized
+     --font-sans   small UI text (top bar, labels, badges, buttons, footer): Instrument Sans */
+  --font-serif: var(--font-newsreader), 'Iowan Old Style', Georgia, 'Songti SC', serif;
+  --font-text: var(--font-goeist-serif-regular), Georgia, 'Times New Roman', 'Songti SC', serif;
+  --font-sans: var(--font-instrument), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
 }
 
 /* ---------- Base ---------- */
@@ -68,10 +74,50 @@ html[data-tab='blogs'] #view-blogs {
   display: block;
 }
 
+/* Switching views from the top bar: the view coming in rises a few pixels as it fades in.
+   `data-tab-anim` is set by the first switch, so nothing moves when the page loads. */
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+html[data-tab-anim] [id^='view-']:not([hidden]) {
+  animation: view-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Moving to another page of the site (see RouteFade): the new page fades in, and its main
+   column rises a few pixels. The rise is not put on the wrapper itself, because a transform
+   there would drag the fixed pieces of a post (contents button, progress line) along with it. */
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.route-in {
+  animation: route-fade 0.36s ease-out both;
+}
+
+.route-in > main,
+.route-in .b-post {
+  animation: view-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tab-anim] [id^='view-']:not([hidden]),
+  .route-in,
+  .route-in > main,
+  .route-in .b-post {
+    animation: none;
+  }
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

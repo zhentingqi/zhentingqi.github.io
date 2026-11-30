@@ -11,14 +11,14 @@ export default function PublicationList({ publications, show = 'all' }: { public
 
     return (
         <div>
-            <p className="text-[0.8rem] text-muted">
+            <p className="font-sans text-[0.8rem] text-muted">
                 <sup className="text-crimson">*</sup> equal contribution
             </p>
 
             <div className="mt-6 space-y-10">
                 {byYear.map(([year, pubs]) => (
                     <section key={year}>
-                        <h3 className="mb-4 font-serif text-[1.25rem] font-semibold text-crimson">{year}</h3>
+                        <h3 className="mb-4 font-serif text-[1.25rem] font-medium text-crimson">{year}</h3>
                         <ul className="divide-y divide-line">
                             {pubs.map((pub) => (
                                 <li key={pub.id} className="py-5 first:pt-0">
