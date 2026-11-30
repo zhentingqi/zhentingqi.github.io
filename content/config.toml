@@ -6,6 +6,8 @@ last_updated = "November 23, 2026"
 
 [author]
 name = "Zhenting Qi"
+# Shown in grey to the right of the name on the home page (leave blank or delete to hide)
+name_native = "漆振霆"
 title = "Ph.D. Student in Computer Science"
 institution = "Harvard University"
 avatar = "/bio.jpg"

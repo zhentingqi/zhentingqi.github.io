@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-/** A 2px line at the top of the viewport that fills as the article (#post) is read. */
+/** A line along the bottom of the viewport that fills as the article (#post) is read. */
 export default function ReadingProgress() {
     const bar = useRef<HTMLSpanElement>(null);
 

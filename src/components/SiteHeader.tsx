@@ -36,8 +36,13 @@ export default function SiteHeader({ config }: { config: SiteConfig }) {
 
             <div className="min-w-0">
                 {/* The name is set in Goeist Serif at its one real weight; the other titles use Newsreader. */}
-                <h1 className="font-text text-[1.55rem] font-normal leading-tight tracking-tight text-ink sm:text-[2.4rem]">
+                <h1 className="whitespace-nowrap font-text text-[1.55rem] font-normal leading-tight tracking-tight text-ink sm:text-[2.4rem]">
                     {author.name}
+                    {author.name_native && (
+                        <span lang="zh" className="ml-2 text-[0.55em] tracking-normal text-muted sm:ml-3 sm:text-[0.6em]">
+                            {author.name_native}
+                        </span>
+                    )}
                 </h1>
                 <p className="mt-0.5 whitespace-nowrap text-[0.78rem] leading-normal text-muted sm:mt-1 sm:text-[0.95rem] sm:leading-[1.65]">{author.title}</p>
                 <p className="whitespace-nowrap text-[0.78rem] leading-normal text-muted sm:text-[0.95rem] sm:leading-[1.65]">{author.institution}</p>

@@ -78,7 +78,7 @@ the system Songti / Noto Serif CJK.
   Moving between pages (into a post from the gallery, or back) fades the new page in the same
   way. Nothing animates when a page first loads.
 - A post opens under the same bar, with Blogs marked. It has a kicker, title, standfirst,
-  metadata, then an inline two-column contents block. A 2px crimson line at the top of the
+  metadata, then an inline two-column contents block. A 4px crimson line along the bottom of the
   viewport shows reading progress. A Contents button fixed at the left (bottom-left on
   phones) opens the table of contents with the current section marked. Button and panel are one
   piece: the panel slides in from the left edge and carries the button with it, and the same

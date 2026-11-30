@@ -11,6 +11,7 @@ export interface SiteConfig {
     };
     author: {
         name: string;
+        name_native?: string;
         title: string;
         institution: string;
         avatar: string;

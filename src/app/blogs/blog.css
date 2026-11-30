@@ -131,12 +131,13 @@ body:has(.blog) {
   margin-right: auto;
 }
 
+/* Reading progress: a line along the bottom edge of the window. */
 .b-progress {
   position: fixed;
-  top: 0;
+  bottom: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 4px;
   z-index: 50;
   pointer-events: none;
 }
