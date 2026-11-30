@@ -82,8 +82,8 @@ the system Songti / Noto Serif CJK.
   viewport shows reading progress. A Contents button fixed at the left (bottom-left on
   phones) opens the table of contents with the current section marked. Button and panel are one
   piece: the panel slides in from the left edge and carries the button with it, and the same
-  button closes it. The panel is only as tall as its list, at most two thirds of the window,
-  and scrolls inside. From 1440px up (1560px for a post with margin notes) the pair fits in
+  button closes it. The panel is only as tall as its list; a long list fills the window
+  with the same gap under the top bar as above the bottom edge, and scrolls inside. From 1440px up (1560px for a post with margin notes) the pair fits in
   the margin and stays open across jumps. A click anywhere outside the panel closes it at
   every width.
 - Footer of a post: references, tags, previous and next. Tag pages live at `/blogs/tags/`.

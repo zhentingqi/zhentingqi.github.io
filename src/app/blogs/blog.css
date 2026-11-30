@@ -1425,6 +1425,9 @@ span.b-avatar {
 /* ---------- Side table of contents ---------- */
 .b-post {
   scroll-margin-top: 0;
+  /* The article carries the paper color itself, so figures that are multiplied into the paper
+     still have it behind them while the article is a layer of its own (the page transition). */
+  background: var(--paper);
 }
 
 /* The button and the panel are one piece that slides in from the left edge: the panel sits to
@@ -1432,9 +1435,13 @@ span.b-avatar {
 .b-toc {
   --toc-w: min(300px, calc(100vw - 92px));
   --toc-gap: 8px;
+  /* The site's top bar is 50px tall. The panel keeps the same distance from the bar above it
+     as from the bottom of the window: --toc-edge. */
+  --toc-bar: 50px;
+  --toc-edge: 16px;
   position: fixed;
   left: 16px;
-  bottom: 16px;
+  bottom: var(--toc-edge);
   z-index: 60;
   display: flex;
   align-items: flex-end;
@@ -1477,7 +1484,8 @@ span.b-avatar {
 /* Where the page has a free left margin, the pair moves up beside the text. */
 @media (min-width: 1100px) {
   .b-toc {
-    top: 84px;
+    --toc-edge: 34px;
+    top: calc(var(--toc-bar) + var(--toc-edge));
     bottom: auto;
     align-items: flex-start;
   }
@@ -1504,13 +1512,13 @@ span.b-avatar {
   visibility: visible;
 }
 
-/* Only as tall as its list, and never more than about two thirds of the window: a long list
-   scrolls inside the panel. */
+/* Only as tall as its list. A long list fills the window between the top bar and the bottom
+   edge, with the same gap at both ends, and scrolls inside the panel. */
 .b-toc-panel {
   flex: none;
   width: var(--toc-w);
-  max-height: min(66vh, 600px);
-  max-height: min(66dvh, 600px);
+  max-height: calc(100vh - var(--toc-bar) - 2 * var(--toc-edge));
+  max-height: calc(100dvh - var(--toc-bar) - 2 * var(--toc-edge));
   padding: 12px 20px 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
