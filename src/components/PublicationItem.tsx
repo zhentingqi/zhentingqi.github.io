@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Trophy } from 'lucide-react';
 import { Publication } from '@/types/publication';
 import { cn, shortVenue, venueKind, venueNotes, type VenueKind } from '@/lib/utils';
+import PubFigure from '@/components/PubFigure';
 
 // The venue badge: crimson for a conference or journal, light red for a workshop, dark grey for
 // a preprint.
@@ -21,7 +22,7 @@ const HEAD_AUTHORS = 8;
 function AuthorName({ author }: { author: Publication['authors'][number] }) {
     return (
         <>
-            <span className={cn(author.isHighlighted && 'font-semibold text-ink')}>{author.name}</span>
+            <span className={cn(author.isHighlighted && 'underline decoration-1 underline-offset-[3px]')}>{author.name}</span>
             {author.isCorresponding && <sup className="text-crimson">*</sup>}
         </>
     );
@@ -129,6 +130,10 @@ function Reveal({ show, children }: { show: boolean; children: React.ReactNode }
     );
 }
 
+// The frame every drawing sits in: the same shape as a post's picture in the Blogs gallery.
+const FRAME = 'group/drawing block aspect-[1200/630] overflow-hidden rounded-xl bg-line-soft ring-1 ring-line';
+
+/** One paper as a gallery card: its drawing, then the venue, title, authors and links. */
 export default function PublicationItem({ pub }: { pub: Publication }) {
     const [panel, setPanel] = useState<'abstract' | 'bibtex' | null>(null);
     const [copied, setCopied] = useState(false);
@@ -136,6 +141,12 @@ export default function PublicationItem({ pub }: { pub: Publication }) {
     // The track is a plain grey label; an oral, a spotlight or an award is outlined, with a small trophy.
     const { honors, track } = venueNotes(pub);
     const abstract = pub.abstract || pub.description;
+    const drawing = (
+        <PubFigure
+            id={pub.id}
+            className="block h-full w-full transition-transform duration-500 ease-out group-hover/drawing:scale-[1.03] motion-reduce:transition-none"
+        />
+    );
 
     const copyBibtex = async () => {
         if (!pub.bibtex) return;
@@ -146,48 +157,64 @@ export default function PublicationItem({ pub }: { pub: Publication }) {
 
     return (
         <article>
-            <div className="flex flex-wrap items-center gap-1.5">
-                <span className={cn('rounded px-1.5 py-px font-sans text-[0.66rem] font-semibold tracking-wide', VENUE_BADGE[venueKind(pub)])}>
-                    {shortVenue(pub)}
-                </span>
-                {track && <span className="rounded bg-line-soft px-1.5 py-px font-sans text-[0.66rem] font-medium text-muted">{track}</span>}
-                {honors.map((honor) => (
-                    <span
-                        key={honor}
-                        className="inline-flex items-center gap-1 rounded border border-crimson/45 px-[5px] font-sans text-[0.66rem] font-medium text-crimson"
-                    >
-                        <Trophy className="h-[11px] w-[11px]" strokeWidth={2} aria-hidden="true" />
-                        {honor}
-                    </span>
-                ))}
-            </div>
-
-            <h3 className="mt-1.5 font-serif text-[1.28rem] font-semibold leading-snug text-ink">
+            <div>
                 {pub.url ? (
-                    <a href={pub.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-crimson">
-                        {pub.title}
+                    <a href={pub.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className={FRAME}>
+                        {drawing}
                     </a>
                 ) : (
-                    pub.title
+                    <div className={FRAME}>{drawing}</div>
                 )}
-            </h3>
 
-            <Authors pub={pub} />
+                {/* The venue badge is as far below the drawing as the title is below the badge. */}
+                <div className="mt-5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={cn('rounded px-1.5 py-px font-sans text-[0.66rem] font-semibold tracking-wide', VENUE_BADGE[venueKind(pub)])}>
+                            {shortVenue(pub)}
+                        </span>
+                        {track && <span className="rounded bg-line-soft px-1.5 py-px font-sans text-[0.66rem] font-medium text-muted">{track}</span>}
+                        {honors.map((honor) => (
+                            <span
+                                key={honor}
+                                className="inline-flex items-center gap-1 rounded border border-crimson/45 px-[5px] font-sans text-[0.66rem] font-medium text-crimson"
+                            >
+                                <Trophy className="h-[11px] w-[11px]" strokeWidth={2} aria-hidden="true" />
+                                {honor}
+                            </span>
+                        ))}
+                    </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
-                {abstract && (
-                    <Pill onClick={() => toggle('abstract')} active={panel === 'abstract'}>
-                        Abstract
-                    </Pill>
-                )}
-                {pub.url && <Pill href={pub.url}>{pub.arxivId ? 'arXiv' : 'Paper'}</Pill>}
-                {pub.pdfUrl && <Pill href={pub.pdfUrl}>PDF</Pill>}
-                {pub.code && <Pill href={pub.code}>Code</Pill>}
-                {pub.bibtex && (
-                    <Pill onClick={() => toggle('bibtex')} active={panel === 'bibtex'}>
-                        BibTeX
-                    </Pill>
-                )}
+                    {/* The gap above the title is wider than the one below it on purpose: the badge is a box
+                        with a hard edge, while the authors' line brings its own space above the letters.
+                        With this margin the two gaps look the same. */}
+                    <h3 className="mt-4 font-serif text-[1.15rem] font-semibold leading-snug text-ink">
+                        {pub.url ? (
+                            <a href={pub.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-crimson">
+                                {pub.title}
+                            </a>
+                        ) : (
+                            pub.title
+                        )}
+                    </h3>
+
+                    <Authors pub={pub} />
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                        {abstract && (
+                            <Pill onClick={() => toggle('abstract')} active={panel === 'abstract'}>
+                                Abstract
+                            </Pill>
+                        )}
+                        {pub.url && <Pill href={pub.url}>{pub.arxivId ? 'arXiv' : 'Paper'}</Pill>}
+                        {pub.pdfUrl && <Pill href={pub.pdfUrl}>PDF</Pill>}
+                        {pub.code && <Pill href={pub.code}>Code</Pill>}
+                        {pub.bibtex && (
+                            <Pill onClick={() => toggle('bibtex')} active={panel === 'bibtex'}>
+                                BibTeX
+                            </Pill>
+                        )}
+                    </div>
+                </div>
             </div>
 
             {abstract && (

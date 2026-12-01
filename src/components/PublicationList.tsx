@@ -1,7 +1,8 @@
 import { Publication } from '@/types/publication';
 import PublicationItem from '@/components/PublicationItem';
 
-// Publications grouped by year. `show="selected"` keeps only the papers marked selected in the .bib file.
+// Publications grouped by year, each year a gallery of cards two to a row.
+// `show="selected"` keeps only the papers marked selected in the .bib file.
 export default function PublicationList({ publications, show = 'all' }: { publications: Publication[]; show?: 'all' | 'selected' }) {
     const list = show === 'selected' ? publications.filter((p) => p.selected) : publications;
 
@@ -18,10 +19,10 @@ export default function PublicationList({ publications, show = 'all' }: { public
             <div className="mt-6 space-y-10">
                 {byYear.map(([year, pubs]) => (
                     <section key={year}>
-                        <h3 className="mb-4 font-serif text-[1.25rem] font-medium text-crimson">{year}</h3>
-                        <ul className="divide-y divide-line">
+                        <h3 className="mb-5 font-serif text-[1.25rem] font-medium text-crimson">{year}</h3>
+                        <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
                             {pubs.map((pub) => (
-                                <li key={pub.id} className="py-5 first:pt-0">
+                                <li key={pub.id}>
                                     <PublicationItem pub={pub} />
                                 </li>
                             ))}

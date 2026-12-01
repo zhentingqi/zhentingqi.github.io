@@ -41,13 +41,13 @@ export default function SiteHeader({ config }: { config: SiteConfig }) {
                     {/* The smaller characters are lifted off the baseline so their middle is level with
                         the middle of the capitals, not sitting low beside them. */}
                     {author.name_native && (
-                        <span lang="zh" className="relative -top-[0.34em] ml-2 text-[0.55em] tracking-normal text-muted sm:-top-[0.29em] sm:ml-3 sm:text-[0.6em]">
+                        <span lang="zh" className="relative -top-[0.34em] ml-3 text-[0.55em] tracking-normal text-muted sm:-top-[0.29em] sm:ml-[1.125rem] sm:text-[0.6em]">
                             {author.name_native}
                         </span>
                     )}
                 </h1>
                 <p className="mt-0.5 whitespace-nowrap text-[0.78rem] leading-normal text-muted sm:mt-1 sm:text-[0.95rem] sm:leading-[1.65]">{author.title}</p>
-                <p className="whitespace-nowrap text-[0.78rem] leading-normal text-muted sm:text-[0.95rem] sm:leading-[1.65]">{author.institution}</p>
+                <p className="whitespace-nowrap text-[0.78rem] leading-normal text-crimson sm:text-[0.95rem] sm:leading-[1.65]">{author.institution}</p>
 
                 <nav aria-label="Social links" className="mt-2 flex flex-wrap gap-1 sm:mt-4 sm:gap-2">
                     {links.map(({ label, href, Icon }) => (
