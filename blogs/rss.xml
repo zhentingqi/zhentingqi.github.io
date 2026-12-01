@@ -18,5 +18,16 @@
       <category>collective intelligence</category>
       <category>scaling</category>
     </item>
+    <item>
+      <title>Economy of Minds: Emerging Multi-Agent Intelligence with Economic Interactions</title>
+      <link>https://zhentingqi.github.io/blogs/EoM/</link>
+      <guid isPermaLink="true">https://zhentingqi.github.io/blogs/EoM/</guid>
+      <pubDate>Wed, 03 Jun 2026 12:00:00 GMT</pubDate>
+      <description>A population of agents compete via auctions for the right to act, exchange payments peer-to-peer, and evolve through economic selection, yielding decentralized credit assignment and self-organizing collective intelligence without a central orchestrator.</description>
+      <category>Paper walkthrough</category>
+      <category>multi-agent</category>
+      <category>mechanism design</category>
+      <category>self-evolution</category>
+    </item>
   </channel>
 </rss>

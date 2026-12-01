@@ -728,3 +728,14 @@ body {
   .modal-topo-stage { flex: none; }
   .mt-svg { min-height: 300px; }
 }
+
+/* ── Inside the blog post the demo is about 880px wide: one column, laid out to be read from
+   the top down. The controls and the run's numbers share the first row, the auction stage
+   comes next, then the panel that explains the current step, then the timeline. ── */
+@media (min-width: 721px) and (max-width: 1080px) {
+  .app { gap: 12px; padding: 16px 18px 14px; }
+  .metrics { display: flex; gap: 6px; }
+  .metrics .m { min-width: 74px; }
+  .stage { height: 410px; min-height: 410px; }
+  .detail { max-height: 300px; overflow: auto; }
+}
