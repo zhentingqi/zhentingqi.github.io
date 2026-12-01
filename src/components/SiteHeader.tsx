@@ -38,8 +38,10 @@ export default function SiteHeader({ config }: { config: SiteConfig }) {
                 {/* The name is set in Goeist Serif at its one real weight; the other titles use Newsreader. */}
                 <h1 className="whitespace-nowrap font-text text-[1.55rem] font-normal leading-tight tracking-tight text-ink sm:text-[2.4rem]">
                     {author.name}
+                    {/* The smaller characters are lifted off the baseline so their middle is level with
+                        the middle of the capitals, not sitting low beside them. */}
                     {author.name_native && (
-                        <span lang="zh" className="ml-2 text-[0.55em] tracking-normal text-muted sm:ml-3 sm:text-[0.6em]">
+                        <span lang="zh" className="relative -top-[0.34em] ml-2 text-[0.55em] tracking-normal text-muted sm:-top-[0.29em] sm:ml-3 sm:text-[0.6em]">
                             {author.name_native}
                         </span>
                     )}
