@@ -133,8 +133,11 @@ function Reveal({ show, children }: { show: boolean; children: React.ReactNode }
 // The frame every drawing sits in: the same shape as a post's picture in the Blogs gallery.
 const FRAME = 'group/drawing block aspect-[1200/630] overflow-hidden rounded-xl bg-line-soft ring-1 ring-line';
 
-/** One paper as a gallery card: its drawing, then the venue, title, authors and links. */
-export default function PublicationItem({ pub }: { pub: Publication }) {
+/**
+ * One paper as a gallery card: its drawing, then the venue, title, authors and links.
+ * `wide` puts the drawing beside the text instead of above it, for a card that has a row to itself.
+ */
+export default function PublicationItem({ pub, wide = false }: { pub: Publication; wide?: boolean }) {
     const [panel, setPanel] = useState<'abstract' | 'bibtex' | null>(null);
     const [copied, setCopied] = useState(false);
     const toggle = (p: 'abstract' | 'bibtex') => setPanel(panel === p ? null : p);
@@ -157,7 +160,7 @@ export default function PublicationItem({ pub }: { pub: Publication }) {
 
     return (
         <article>
-            <div>
+            <div className={cn(wide && 'sm:grid sm:grid-cols-[1.3fr_1fr] sm:items-center sm:gap-7')}>
                 {pub.url ? (
                     <a href={pub.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className={FRAME}>
                         {drawing}
@@ -167,7 +170,7 @@ export default function PublicationItem({ pub }: { pub: Publication }) {
                 )}
 
                 {/* The venue badge is as far below the drawing as the title is below the badge. */}
-                <div className="mt-5">
+                <div className={cn('mt-5', wide && 'sm:mt-0')}>
                     <div className="flex flex-wrap items-center gap-1.5">
                         <span className={cn('rounded px-1.5 py-px font-sans text-[0.66rem] font-semibold tracking-wide', VENUE_BADGE[venueKind(pub)])}>
                             {shortVenue(pub)}
@@ -187,7 +190,7 @@ export default function PublicationItem({ pub }: { pub: Publication }) {
                     {/* The gap above the title is wider than the one below it on purpose: the badge is a box
                         with a hard edge, while the authors' line brings its own space above the letters.
                         With this margin the two gaps look the same. */}
-                    <h3 className="mt-4 font-serif text-[1.15rem] font-semibold leading-snug text-ink">
+                    <h3 className={cn('mt-4 font-serif text-[1.15rem] font-semibold leading-snug text-ink', wide && 'sm:mt-[1.15rem] sm:text-[1.4rem]')}>
                         {pub.url ? (
                             <a href={pub.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-crimson">
                                 {pub.title}

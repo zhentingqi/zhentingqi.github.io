@@ -1,12 +1,12 @@
 # Research section (markdown).
 
 body = """
-My research studies how to design the mechanisms under which AI systems self-evolve, from search and evolution within a single agent to coordination across a collective of agents.
+My research explores how AI systems can improve themselves, from individual agents to societies of agents.
 
-- **Within an agent**, these mechanisms take the form of search and evolution over the agent's own attempts, letting it reach solutions it would rarely produce by sampling alone ([rStar](https://arxiv.org/abs/2408.06195), [Satori](https://arxiv.org/abs/2502.02508), [BES](https://arxiv.org/abs/2605.28814)).
-- **Across agents**, they become rules of interaction, such as bidding for the right to act and building on a shared record of each other's work, letting the group organize itself without a central controller ([Economy of Minds](https://arxiv.org/abs/2606.02859), [ScaleMAS](https://arxiv.org/abs/2610.16120), [MPT](https://arxiv.org/abs/2610.22322)).
+- **Within an agent**, we study search and evolution over the agent's own rollouts, which could potentially help it reach solutions that sampling alone rarely finds ([rStar](https://arxiv.org/abs/2408.06195), [Satori](https://arxiv.org/abs/2502.02508), [BES](https://arxiv.org/abs/2605.28814)).
+- **Across agents**, we explore mechanisms of interactions, as a way for teams of agents to coordinate without a central controller ([Economy of Minds](https://arxiv.org/abs/2606.02859), [ScaleMAS](https://arxiv.org/abs/2610.16120), [Market-based Post-training](https://arxiv.org/abs/2610.22322)).
 
-Yet improvement matters only if it transfers, and gains that rest on memorization or self-reinforcement often do not ([Scylla](https://arxiv.org/abs/2410.01769), [EvoLM](https://arxiv.org/abs/2506.16029), [Generalization Gap](https://arxiv.org/abs/2606.01075)). I therefore aim for systems that learn modularity, reusability, and composability, forming structures such as specialized agents and skills that can be reused and recombined, with robustness to local perturbations and generality to out-of-distribution scenarios.
+We are also interested in generalization: when the improvement of such systems carries over to new tasks, and when it does not ([Generalization Gap](https://arxiv.org/abs/2606.01075)).
 
-For more information about my research, please see [Google Scholar](https://scholar.google.com/citations?hl=en&user=WZ00HCUAAAAJ), [Semantic Scholar](https://www.semanticscholar.org/author/Zhenting-Qi/2186056193), or [DBLP](https://dblp.org/pid/329/2118.html).
+For more information, please see [Google Scholar](https://scholar.google.com/citations?hl=en&user=WZ00HCUAAAAJ), [Semantic Scholar](https://www.semanticscholar.org/author/Zhenting-Qi/2186056193), or [DBLP](https://dblp.org/pid/329/2118.html).
 """

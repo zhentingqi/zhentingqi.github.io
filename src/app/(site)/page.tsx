@@ -3,6 +3,7 @@ import { getAllPosts, toMeta } from '@/lib/blog';
 import { getConfig } from '@/lib/config';
 import { Markdown } from '@/components/Markdown';
 import BlogList from '@/components/BlogList';
+import HomeLatest from '@/components/HomeLatest';
 import HomeTabs, { TabLink } from '@/components/HomeTabs';
 import NewsList from '@/components/NewsList';
 import PublicationList from '@/components/PublicationList';
@@ -24,9 +25,13 @@ export default function HomePage() {
         <>
             <SiteHeader config={getConfig()} />
             <div className="space-y-16 pt-4 sm:pt-6">
+                {/* The introduction has no heading: the page opens straight on it, under the portrait. */}
                 <section id="about" className="scroll-mt-20">
-                    <SectionTitle>About</SectionTitle>
                     <Markdown>{getBio()}</Markdown>
+                </section>
+
+                <section id="latest" aria-label="Latest" className="scroll-mt-20">
+                    <HomeLatest post={posts[0]} publications={publications} />
                 </section>
 
                 <section id="research" className="scroll-mt-20">
