@@ -99,6 +99,7 @@ the system Songti / Noto Serif CJK.
 | `<Figure src caption wide />` | Image with a numbered caption; size is read at build time so the page never shifts. Clicking it opens it enlarged |
 | `<Video src caption loop />` | Video with controls; `loop` plays it muted like a GIF, with a pause button. Add `controls` for a progress bar, or `ambient` for no controls at all |
 | `<FigureTabs>` | Several images in one numbered figure, switched by tabs |
+| `<Embed src title height />` | A self-contained page of the post (a demo kept under `public/blogs/<slug>/`), framed and captioned like a figure. `fit` lets the page report its own height; `minWidth` makes a narrow screen scroll it sideways |
 | `<Callout label>` | A light grey, slightly smaller block. All callouts look the same; the small label (Definition, Takeaway, Comment) says which kind it is |
 | Interactive figures | None yet. Put a client component in `src/components/blog/interactive/`, wrap it in `FigureShell`, and register it in `src/app/blogs/[slug]/page.tsx` |
 | Fenced code, `$math$`, `$$math$$`, tables | Shiki, KaTeX, GFM |

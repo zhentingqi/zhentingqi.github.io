@@ -1,0 +1,213 @@
+---
+title: "Economy of Minds: Emerging Multi-Agent Intelligence with Economic Interactions"
+description: A population of agents compete via auctions for the right to act, exchange payments peer-to-peer, and evolve through economic selection, yielding decentralized credit assignment and self-organizing collective intelligence without a central orchestrator.
+date: 2026-06-03
+type: paper
+tags: [multi-agent, mechanism design, self-evolution]
+authors: [Zhenting Qi, Siyu Lin, Ao Qu]
+---
+
+[Paper (PDF)](https://arxiv.org/pdf/2606.02859) · [arXiv](https://arxiv.org/abs/2606.02859) · [Code](https://github.com/zhentingqi/EoM) · [Cite](#citation)
+
+## Let a market organize and evolve the agents
+
+Imagine a world with many intelligent agents. Each agent may perform well on certain tasks but remains fundamentally limited: each operates with its own priors, partial observations, and bounded computations.
+
+When faced with more complex tasks that exceed individual capabilities, no single agent can reliably solve problems from start to finish. How, then, can such a population collectively solve these tasks?
+
+The usual fix is a **central controller** that creates the agents, hands out roles, and routes every decision. But this hurts in two ways. Planning is forced through one gate, so the controller is both a bottleneck and a single point of failure. Moreover, learning and adaptation get harder as the system grows, since the controller must reason about an ever-larger set of agents.
+
+Markets in human society suggest another way. The economist Friedrich Hayek pointed out that no central planner can gather all the knowledge spread across a society. Instead, **prices** let people coordinate on their own, using only what each can see locally.
+
+> To the naive mind that can conceive of order only as the product of deliberate arrangement, it may seem absurd that in complex conditions order, and adaptation to the unknown, can be achieved more effectively by decentralizing decisions and that a division of authority will actually extend the possibility of overall order. Yet that decentralization actually leads to more information being taken into account.
+>
+> <cite>Friedrich Hayek, *The Fatal Conceit*</cite>
+
+We give AI agents the same kind of signal. We call it **Economy of Minds (EoM)**, and two simple processes run the society. **Planning** happens within a task: agents bid in an *auction* for the right to act, and the winner pays the agent that acted before it. Because a good early move earns the payments that flow back from later winners, this payment chain performs credit assignment on its own, with no central judge. **Adaptation** happens across tasks: useful agents grow rich while useless ones go broke. Rich agents are copied and tweaked (exploitation), and bankrupt ones are replaced by new variants (exploration). Each agent only decides when to wake up and what to do; there is no manager, no fixed workflow, and no messaging protocol.
+
+Starting from weak agents, the society organizes itself and keeps improving. It matches or beats far stronger single-agent systems on [five tasks](#putting-the-economy-to-the-test): math, financial research, scientific research, accelerator design, and distributed-system optimization. Specialization, teamwork, and skill transfer all emerge on their own. The lesson: design the incentives, and the coordination takes care of itself.
+
+<Video src="/blogs/EoM/teaser.mp4" poster="/blogs/EoM/teaser.poster.jpg" loop controls>
+
+**Evolution of an agent society over a stream of financial research tasks.** Five agents are initially created: Edgar, Tavily, ParseHTML, RetrieveInfo, and Answer, each with a different tool. Agents are continuously spawned and eliminated through the economy. As the society encounters more tasks, poor agents are removed and corrected while wealthy ones persist and diversify, yielding an alive and increasingly structured population. The video follows three tasks: the bar under each agent is its wealth, and the amounts are illustrative.
+
+</Video>
+
+<Embed src="/blogs/EoM/transcripts_math/index.html" title="MATH agent transcripts" height="760px" fit wide>
+
+**The agent society gradually learns to coordinate to solve math problems.** One held-out math problem, attempted by the population at six training checkpoints (in reading order). Early chains are long and disorganized, with agents sometimes bouncing around and still missing the answer; over training the roles specialize and the team solves the same problem in fewer, better-coordinated steps. Click any checkpoint to read its full transcript.
+
+</Embed>
+
+## Watch the economy evolve
+
+An interactive replay of a real **CloudCast** run: a population of partial agents bid in auctions, win the right to edit a multi-cloud broadcast program, and are mutated or bankrupted across 30 episodes. Press play, or use the **‹ ›** controls to step through each beat (*bid → win → pay*) and watch credit flow backward between agents. Scrub the timeline, click any agent for its prompt, economics, and lineage, or open *current program & topology* to see what each accepted mutation changed.
+
+**The task.** CloudCast asks the society to evolve a single Python file, `initial_program.py`, that routes a multi-cloud broadcast: given source and destination regions and a network graph of link costs and throughputs, the program must produce a delivery topology. A simulator scores each program by its total egress cost across five inter- and intra-cloud scenarios, relative to a single-path Dijkstra seed (about \$1035); the reward is the fractional cost reduction, $\max(0,\, 1 - \text{cost}/1035)$. The workspace persists across episodes, so each episode keeps editing the previous program rather than starting over. Six roles divide the labor: a **Reader** inspects files, a **Planner** proposes the next sub-goal, an **Implementer** edits the code, a **Builder** runs an import/build check, an **Evaluator** calls the scorer, and a **Finalizer** finalizes the program. But nothing fixes which roles act, or in what order: the auction decides at every step, so the workflow is whatever shape the current code calls for.
+
+<Embed src="/blogs/EoM/demo/index.html" title="Economy of Minds live demo" height="940px" wide>
+
+**Live demo: a CloudCast agent society.** A replay of one real run. Each step is an auction; the winner edits the program and pays the agent that acted before it.
+
+</Embed>
+
+## An economy of language agents
+
+We model a society of language agents interacting through an economic mechanism. Each agent acts **locally**, deciding only from its own triggering condition and policy, while global coordination emerges from economic interactions. The system has two coupled processes, and the rest of this section walks through them in turn.
+
+- **Planning.** Within an episode: agents bid in *auctions* for the right to act, and *transactions* pass value backward along the trajectory, assigning credit with no central controller.
+- **Adaptation.** Across episodes: the population evolves by economic selection, where *exploration* replaces bankrupt agents and *exploitation* mutates wealthy ones.
+
+**Setup.** We consider a task environment modeled as a partially observed Markov decision process $\mathcal{E} = (\mathcal{S}, \mathcal{A}, P, r, \gamma, \mu_0)$; at step $t$ the system observes $o_t \in \mathcal{O}$. Each agent is a language model parameterized by $\theta$; in our simplified setting a *shared frozen backbone* serves all agents, with diversity arising entirely through system prompts. An agent is a tuple
+
+$$
+a = (\varphi_a,\ \pi_a,\ b_a,\ W_a)
+$$
+
+where $\varphi_a : \mathcal{O} \to \{0, 1\}$ is a *triggering predicate* (eligibility), $\pi_a : \mathcal{O} \to \Delta(\mathcal{A})$ its action policy, $b_a$ a fixed bid, and $W_a$ its current wealth. Both $\varphi_a$ and $\pi_a$ are instantiated by the same frozen LLM with agent-specific prompts. This generalizes Baum's Hayek machine from hand-specified condition–action rules to prompted LLM agents.
+
+### Planning with auctions and transactions
+
+Within each episode, control is allocated and value is redistributed entirely through local market interactions: an *auction* decides who acts, and a *transaction* passes value backward along the trajectory.
+
+- **Auctions.** At each step, every agent whose wake-up condition fires becomes eligible, and the highest fixed bidder wins the right to act (ties broken randomly). The auction is a decentralized action-selection rule: control goes to whichever agent values acting most in the current context.
+- **Transactions.** After acting, the winner pays its bid to the previous actor and collects any environment reward, following a bucket-brigade rule. Value flows backward along successful trajectories, yielding decentralized credit assignment with no central evaluator.
+
+At each environment step, agents compete for control through an auction (Figure 4). Given observation $o_t$, each agent evaluates its triggering predicate; the eligible set is $E_t = \{\, a : \varphi_a(o_t) = 1 \,\}$. The winner is the highest-bidding eligible agent, $a_t^\star \in \operatorname{argmax}\, b_a$ (ties broken randomly). The auction is a decentralized action-selection mechanism: control goes to whoever bids highest in the current context, and the winner samples an action that advances the environment.
+
+<Figure src="/blogs/EoM/Auction.png" alt="Auction mechanism">
+
+**Auctions.** Agents whose wake-up conditions are satisfied become eligible to bid; the highest bidder wins, executes the action, and advances the environment from $s_t$ to $s_{t+1}$.
+
+</Figure>
+
+The winning action produces the next observation $o_{t+1}$ and reward $r_t$. With $a_{t-1}^\star$ the previous winner, we apply a *bucket-brigade transfer rule* (Figure 5):
+
+$$
+W_{a_t^\star} \leftarrow W_{a_t^\star} - b_{a_t^\star} + r_t, \qquad W_{a_{t-1}^\star} \leftarrow W_{a_{t-1}^\star} + b_{a_t^\star} \tag{1}
+$$
+
+The winner pays its bid to the previously active agent while collecting environmental reward; the first winner pays the house. This yields a decentralized form of **credit assignment**: an agent profits not only by receiving reward directly, but by steering the system into states for which downstream agents pay highly. Value flows backward along successful trajectories: agents enabling productive continuations accumulate wealth, while agents leading into dead ends lose it.
+
+<Figure src="/blogs/EoM/CreditAssignment.png" alt="Credit assignment via bucket-brigade transactions">
+
+**Transactions.** Credit assignment emerges naturally as profit flows backward through the action sequence, rewarding agents whose actions enable successful downstream outcomes.
+
+</Figure>
+
+### Adaptation with exploration and exploitation
+
+Across episodes, the population evolves through economic selection. A *prompt-generation operator* $\mathcal{G}$ proposes new prompts, either amending a failed agent or mutating a successful one. New agents start with wealth $W_0 \ge 0$; existing agents pay periodic rent $\rho$.
+
+- **Exploration.** Agents lose wealth through unhelpful actions or prolonged inactivity; once wealth goes negative they go bankrupt, are removed, and are replaced by complementary variations of bankrupt agents, which lets the system learn from failures, discover new behaviors, and avoid premature convergence.
+- **Exploitation.** Wealthy agents persist and are periodically selected as parents and mutated, reusing and refining successful patterns, biasing the population toward high-performing behaviors and promoting specialization.
+
+Concretely, between episodes the population update has three stages:
+
+1. **Rent:** each agent pays $\rho$, so $W_a \leftarrow W_a - \rho$;
+2. **Removal:** agents with $W_a \lt 0$ are deleted;
+3. **Injection:** new agents are added via exploration and exploitation up to the size constraints.
+
+Bids are *not learned online*: each agent receives a frozen bid when introduced. A newly injected novice $a'$ gets a bid just above the highest competing eligible bid plus a small positive perturbation:
+
+$$
+b_{a'} = \Big( \max_{a \in C_t} b_a \Big) + \varepsilon_{a'}, \qquad \varepsilon_{a'} \sim \mathcal{D}_\varepsilon \tag{2}
+$$
+
+This guarantees the new agent wins its first eligible auction, forcing the system to test it at least once before market selection decides whether it survives. Evolution is governed entirely by economic signals (wealth gain and loss), with no centralized supervision or global performance labels.
+
+## Putting the economy to the test
+
+**Partial vs. complete agents.** A *partial agent* is intentionally incomplete: a restricted action space, access to one tool, a short generation budget, a specialized role, or partial observation. A *complete agent* has the full task interface and attempts the task end-to-end. This lets us test whether economic organization can compensate for, or even outperform, capability concentrated in a single complete agent.
+
+**Tasks and baselines.** We instantiate EoM on five domains: **math** (MATH, easy-to-hard Levels 1–5, planner/executor/verifier capped at about 128 tokens), **finance** (Finance-Agent-Bench, four tools with each partial agent holding only one), **science** (FrontierScience-Research, literature/planner/executor/verifier roles), **accelerator design** (Gemmini suite, 24 ResNet-50 kernels, EDP minimization with Historian/Planner/Executor roles), and **distributed systems** (CloudCast from ADRS, iteratively improving a program to minimize transfer cost). Baselines include **ReAct**, **GEA**, **OpenEvolve**, **Multi-Agent Debate**, and the domain-specific **DOSA**.
+
+### Can economics turn weak individuals into stronger systems?
+
+Across all five domains, economic coordination turns individually partial agents into collective systems that **match or surpass complete-agent baselines**. On MATH, EoM lifts Llama-3.1-8B from 15.9% to 57.0% and Gemma-2-9B from 4.2% to 45.1%, exceeding the complete agents (51.9% and 44.3%), even though each individual is role-specialized and capped at short outputs. On accelerator design, EoM reduces average EDP to 39.3, versus 43.1 for the same-backbone complete ReAct agent and 80.2 for the domain-specific DOSA baseline (Table 1). The same advantage holds on financial research, scientific research, and distributed-system optimization (Figure 6): EoM reaches 60.0% on Finance-Agent-Bench, 20.0% best-run accuracy on FrontierScience, and a best CloudCast cost of 657.
+
+<EomChart name="table-1" numbered={false}>
+
+**Table 1. Performance across domains.** Left: MATH accuracy comparing constrained populations to complete agents (\* officially reported numbers). Right: accelerator-design results by average EDP (lower is better). EoM beats the corresponding baselines in both settings.
+
+</EomChart>
+
+<EomChart name="performance" wide>
+
+**Performance across domains.** EoM consistently outperforms baselines, showing the benefit of economic coordination among partial agents. **(a) Finance.** EoM rises from 45.0% to 60.0% over 30 tasks, beating Multi-Agent Debate (50.0%), ReAct (45.0%), and GEA (50.0%), even though each agent holds only one tool. **(b) FrontierScience.** 8.5% mean / 20.0% best-run accuracy vs. 1.8% / 5.0% for GEA on the same Gemini-3-Flash backbone. **(c) CloudCast.** Average cost 673 over three attempts (best 657) vs. 930 for OpenEvolve, a 29% reduction in best cost with fewer episodes.
+
+</EomChart>
+
+The advantage is not merely *“many agents” over “one agent.”* A population of partial agents organized by economic interactions can match or surpass complete agents that have greater individual access to the task interface.
+
+### Beyond multiple agents, what is the role of the economic ingredients?
+
+The gains depend on the economic dynamics that allocate control, transfer value, remove the unproductive, and propagate the successful, not on merely having multiple agents. Weakening these dynamics consistently reduces performance (Table 2). On MATH, the original system is strongest (43.9 mean / 57.0 best); changing rent or rewards lowers it. On Finance, removing exploration causes a large drop (26.0 mean / 40.0 best) and removing exploitation lowers the mean to 33.5. On CloudCast, a best-of-$N$ multi-agent baseline reaches only 999, so repeated multi-agent sampling alone is insufficient.
+
+<EomChart name="table-2" numbered={false}>
+
+**Table 2. Ablations on MATH (left) and Finance (right).** Sensitivity to economic parameters and component removal. In both cases, the full / original system achieves the strongest overall results.
+
+</EomChart>
+
+### How does the economy improve performance?
+
+**What changes inside the society?** EoM improves by reshaping both the population and the agents themselves. On Finance, the trajectory is non-monotonic but improving (45.0 → dip during exploration → 60.0), like a market that first reallocates control and tests alternative specialists before converging. Accelerator design gives a direct view of the mechanism (Figure 7).
+
+<Video src="/blogs/EoM/wealth_composite.mp4" poster="/blogs/EoM/wealth_composite.poster.jpg" loop controls wide>
+
+**Training dynamics in accelerator design.** Per-agent wealth on three ResNet-50 kernels. Wealth flows to agents producing new EDP records; rent uniformly deducts wealth. Periodic births spawn *good-birth* children (★, exploitation: mutated from the richest) and *bad-birth* children (+, exploration: amended from the weakest); wealth below zero triggers bankruptcy (×). **(a)** Both Historian descendants bankrupt. **(b)** A Planner lineage reproduces twice while a Historian bad-birth child fails. **(c)** A strong Historian and a struggling Executor lineage co-exist.
+
+</Video>
+
+**Does the society learn reusable structure?** EoM achieves a **2.2× geometric-mean EDP gain over DOSA** across all 24 ResNet-50 kernels, with much larger gains on the hardest: 37.5×, 26.3×, 17.3×, and 12.0× on Conv 14, 16, 17, and 4 (Figure 8). These are the 1×1 convolutions in ResNet-50's bottleneck blocks, for which an *output-stationary* dataflow is a known effective pattern. EoM is never given this motif (the auction rewards only EDP record-breaks), yet the population repeatedly converges on the same tiling, recovering a transferable hardware/software co-design heuristic that DOSA misses.
+
+<EomChart name="kernels" wide>
+
+**Per-kernel accelerator EDP.** Best EDP found by DOSA, ReAct, and EoM on each of the 24 ResNet-50 kernels (log scale; lower is better). Gains are structured rather than uniform, largest on the hardest 1×1 bottleneck convolutions.
+
+</EomChart>
+
+### Is the evolving society robust, and does it generalize?
+
+**Do behaviors transfer from easy to hard?** Training on an easy-to-hard MATH stream improves not only the easier levels seen earlier but also harder levels initially beyond reach (Figure 9). Both backbones improve on every band, and Level 5 rises from about 10% to about 20%, so local reasoning routines learned on simple problems are recomposed on harder ones.
+
+<EomChart name="levels" wide>
+
+**Easy-to-hard generalization on MATH.** Test accuracy across difficulty levels during training. Gains extend to levels initially beyond the population's capability.
+
+</EomChart>
+
+**How sensitive is it to curriculum order?** Comparing the default easy-to-hard curriculum with a reversed hard-to-easy schedule, easy-to-hard stays ahead for most of training and finishes clearly higher (about 57% vs. about 47%; Figure 10). Partial specialists benefit from first mastering reusable local routines before confronting the hardest problems, though the system still improves under the reversed order.
+
+**Can a complete generalist monopolize the economy?** Adding a generalist with access to all tools alongside the partial specialists does not collapse the society. The generalist briefly expands around tasks 11–12, then contracts back to a single agent, while specialist populations (Edgar, Tavily) keep growing to about 5–8 agents (Figure 11). The economy rewards **local value**: a specialist tuned to a narrow subproblem outcompetes a generalist whose prompt budget is spread thin.
+
+<div className="fig-pair">
+
+<EomChart name="curriculum">
+
+**Curriculum order on MATH.** Easy-to-hard finishes at about 57%; the reversed hard-to-easy schedule plateaus around 47%. Mastering reusable local routines first helps.
+
+</EomChart>
+
+<EomChart name="generalist">
+
+**Finance research with a generalist.** A complete generalist with access to all tools does not automatically dominate; specialized populations continue to grow because the market favors locally more precise agents.
+
+</EomChart>
+
+</div>
+
+## Citation
+
+```bibtex
+@misc{qi2026economymindsemergingmultiagent,
+  title={Economy of Minds: Emerging Multi-Agent Intelligence with Economic Interactions},
+  author={Zhenting Qi and Huangyuan Su and Ao Qu and Chenyu Wang and Yu Yao and Han Zheng and Kushal Chattopadhyay and Guowei Xu and Zihan Wang and Weirui Ye and Vijay Janapa Reddi and Ju Li and Paul Pu Liang and Himabindu Lakkaraju and Sham Kakade and Yilun Du},
+  year={2026},
+  eprint={2606.02859},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL},
+  url={https://arxiv.org/abs/2606.02859},
+}
+```

@@ -779,6 +779,21 @@ body:has(.blog) {
   cursor: pointer;
 }
 
+/* An embedded page (a demo) keeps its own white ground, inside a thin rule. On a narrow
+   screen the frame scrolls sideways instead of squeezing the page. */
+.fig-embed-frame {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fig-embed-frame iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
 .fig-panel {
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--rule);
@@ -919,6 +934,205 @@ body:has(.blog) {
 
 .chart-accent {
   color: var(--crimson);
+}
+
+/* Charts a reader can point at (components/blog/interactive/Chart.tsx). */
+.blog {
+  --c-grey: #8d857b;
+  --c-pale: #d3ccc0;
+  --c-rose: #c98a92;
+  --c-teal: #2c8f6f;
+  --c-orange: #cf6a2e;
+  --c-blue: #3f6cb8;
+  --c-pink: #c24a82;
+  --c-green: #55902a;
+}
+
+.dark .blog {
+  --c-grey: #a39b90;
+  --c-pale: #5a524a;
+  --c-rose: #a8646c;
+  --c-teal: #5cc3a1;
+  --c-orange: #eb9a66;
+  --c-blue: #86a8e6;
+  --c-pink: #e58ab6;
+  --c-green: #94c867;
+}
+
+.chart-box {
+  min-width: 0;
+}
+
+/* Side by side, charts stand on one line however many lines their headings take. */
+.chart-row .chart-box {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chart-row .chart-wrap {
+  margin-top: auto;
+}
+
+.chart-wrap {
+  position: relative;
+}
+
+.chart-wrap .chart {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.chart-title {
+  margin: 0 0 6px;
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chart-foot {
+  margin: 6px 0 0;
+  font-family: var(--ui);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0 0 8px;
+  font-family: var(--ui);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-legend i {
+  width: 14px;
+  height: 0;
+  border-top: 3px solid currentColor;
+}
+
+.chart-legend i.is-dashed {
+  border-top: 2px dashed currentColor;
+}
+
+/* Several charts in one figure, side by side while there is room. */
+.chart-row {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+  gap: 18px 22px;
+  align-items: stretch;
+}
+
+@media (max-width: 760px) {
+  .chart-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .chart-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The box of numbers that follows the pointer. */
+.chart-tip {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  min-width: 132px;
+  max-width: 250px;
+  padding: 7px 10px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  font-family: var(--ui);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.chart-tip p {
+  margin: 0;
+}
+
+.chart-tip-title {
+  margin-bottom: 3px !important;
+  font-weight: 600;
+}
+
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.chart-tip-row i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.chart-tip-row b {
+  margin-left: auto;
+  padding-left: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tip-note {
+  margin-top: 3px !important;
+  color: var(--crimson);
+}
+
+/* Two figures side by side, each with its own number and caption. */
+.fig-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .fig-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a phone a small chart is already shown near its real size, so its type stays as it is.
+   A wide one keeps a readable width and is scrolled sideways. */
+@media (max-width: 559px) {
+  .chart.chart-small text {
+    font-size: 12px;
+  }
+
+  .chart-wrap:has(.chart-wide) {
+    overflow-x: auto;
+  }
+
+  .chart.chart-wide {
+    min-width: 640px;
+  }
+}
+
+/* A caption with its own label ("Table 1") is not counted among the figures. */
+.fig-unnumbered {
+  counter-increment: none;
 }
 
 /* The viewBox shrinks on phones, so the type inside it is set larger to stay legible. */

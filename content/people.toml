@@ -55,3 +55,8 @@ name = "Yilun Du"
 affiliation = "Harvard University"
 avatar = "/people/yilun-du.jpg"
 url = "https://yilundu.github.io/"
+
+[[people]]
+name = "Ao Qu"
+affiliation = "MIT"
+url = "https://quao627.github.io/"

@@ -11,7 +11,7 @@ Two styles:
          --art (default when --art is given). The picture itself is not kept on the site:
          only the finished card is. For the collective-intelligence post it is the cover of
          the Notion page.
-  paper  the blog's own look: cream paper, crimson rule, title, author photos
+  paper  the blog's own look: cream paper, title, author photos
 
 The title and authors come from the post's frontmatter and content/people.toml. The page is
 laid out as HTML and photographed with headless Chrome, so it uses the blog's real typefaces
@@ -40,7 +40,6 @@ BASE_CSS = """
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1200px; height: 630px; overflow: hidden; }
 body { position: relative; font-family: 'Instrument Sans', sans-serif; -webkit-font-smoothing: antialiased; }
-.rule { position: absolute; inset: 0 0 auto 0; height: 10px; background: #a51c30; }
 .kicker { font-size: 22px; font-weight: 500; letter-spacing: 0.01em; }
 h1 { font-family: 'Newsreader', serif; font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; }
 """
@@ -62,13 +61,13 @@ body { background: #faf7f0; color: #1c1a17; }
 /* The bottom is kept clear: X prints its own label over the lower left corner of the picture. */
 .text { position: absolute; inset: 0; padding: 78px 84px 112px; display: flex; flex-direction: column; }
 .kicker { color: #a51c30; }
-h1 { margin-top: 18px; font-size: 86px; line-height: 1.02; max-width: 980px; }
+/* The title is the same size as on an art card, so the two kinds sit alike in the gallery. */
+h1 { margin-top: 18px; font-size: 74px; line-height: 1.03; max-width: 1000px; }
 .people { margin-top: auto; display: flex; align-items: center; }
 .people img, .people span.i { width: 58px; height: 58px; border-radius: 50%; margin-right: -12px;
   box-shadow: 0 0 0 4px #faf7f0; object-fit: cover; background: #ece7dc; }
 .people span.i { display: inline-grid; place-items: center; font-size: 19px; font-weight: 600; color: #6b655c; }
 .authors { margin-top: 20px; font-size: 23px; line-height: 1.45; color: #57514a; max-width: 1000px; }
-.site { position: absolute; right: 84px; top: 82px; font-size: 20px; color: #8a8378; }
 """
 
 
@@ -98,7 +97,6 @@ def build_html(style, post, people, cover):
             else:
                 faces.append(f'<span class="i">{initials(name)}</span>')
         body = (
-            '<div class="rule"></div><p class="site">zhentingqi.github.io</p>'
             f'<div class="text"><p class="kicker">{kicker}</p><h1>{title}</h1>'
             f'<div class="people">{"".join(faces)}</div><p class="authors">{authors}</p></div>'
         )
