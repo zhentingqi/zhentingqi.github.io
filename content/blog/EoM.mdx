@@ -7,7 +7,7 @@ tags: [multi-agent, mechanism design, self-evolution]
 authors: [Zhenting Qi, Siyu Lin, Ao Qu]
 ---
 
-[Paper (PDF)](https://arxiv.org/pdf/2606.02859) · [arXiv](https://arxiv.org/abs/2606.02859) · [Code](https://github.com/zhentingqi/EoM) · [Cite](#citation)
+<PostLinks paper="https://arxiv.org/pdf/2606.02859" arxiv="https://arxiv.org/abs/2606.02859" code="https://github.com/zhentingqi/EoM" cite="#citation" />
 
 ## Let a market organize and evolve the agents
 
@@ -75,7 +75,7 @@ Within each episode, control is allocated and value is redistributed entirely th
 
 At each environment step, agents compete for control through an auction (Figure 4). Given observation $o_t$, each agent evaluates its triggering predicate; the eligible set is $E_t = \{\, a : \varphi_a(o_t) = 1 \,\}$. The winner is the highest-bidding eligible agent, $a_t^\star \in \operatorname{argmax}\, b_a$ (ties broken randomly). The auction is a decentralized action-selection mechanism: control goes to whoever bids highest in the current context, and the winner samples an action that advances the environment.
 
-<Figure src="/blogs/EoM/Auction.png" alt="Auction mechanism">
+<Figure src="/blogs/EoM/Auction.png" alt="Auction mechanism" wide>
 
 **Auctions.** Agents whose wake-up conditions are satisfied become eligible to bid; the highest bidder wins, executes the action, and advances the environment from $s_t$ to $s_{t+1}$.
 
@@ -89,7 +89,7 @@ $$
 
 The winner pays its bid to the previously active agent while collecting environmental reward; the first winner pays the house. This yields a decentralized form of **credit assignment**: an agent profits not only by receiving reward directly, but by steering the system into states for which downstream agents pay highly. Value flows backward along successful trajectories: agents enabling productive continuations accumulate wealth, while agents leading into dead ends lose it.
 
-<Figure src="/blogs/EoM/CreditAssignment.png" alt="Credit assignment via bucket-brigade transactions">
+<Figure src="/blogs/EoM/CreditAssignment.png" alt="Credit assignment via bucket-brigade transactions" wide>
 
 **Transactions.** Credit assignment emerges naturally as profit flows backward through the action sequence, rewarding agents whose actions enable successful downstream outcomes.
 

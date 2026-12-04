@@ -6,6 +6,7 @@ import Byline from '@/components/blog/Byline';
 import Callout from '@/components/blog/Callout';
 import Embed from '@/components/blog/Embed';
 import EomChart from '@/components/blog/interactive/EomCharts';
+import PostLinks from '@/components/blog/PostLinks';
 import ReadingProgress from '@/components/blog/ReadingProgress';
 import TocDrawer from '@/components/blog/TocDrawer';
 import TocLink from '@/components/blog/TocLink';
@@ -88,6 +89,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         Callout,
         Embed,
         EomChart,
+        PostLinks,
         Cite: ({ k }: { k: string }) => <CiteNote k={k} reference={allReferences.get(k)} />,
         // Interactive figures: add the component under components/blog/interactive (wrap it in
         // FigureShell for the ruled panel and caption), import it above, and register it here.
