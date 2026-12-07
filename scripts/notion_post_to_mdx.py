@@ -11,7 +11,8 @@ Notion page is edited:
   3. If any image or video changed, download it into public/blogs/<slug>/ (videos are re-encoded
      with ffmpeg and get a <name>.poster.jpg).
 
-The title, description, date and tags below are specific to this post. Authors are written by
+The title, description, date and tags below are specific to this post, and so is POST_REFS,
+the cards that point to other posts on the site. Authors are written by
 name; their affiliations and photos come from the profile library in content/people.toml.
 """
 import json
@@ -221,6 +222,19 @@ text = re.sub(r"url\s+= \{https://app\.notion\.com/p/[0-9a-f]+\}",
 text = "\n".join(l.rstrip() for l in text.split("\n"))
 text = re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
+# ---- pointers to other posts on the site, which are not in Notion ----------------------------
+# Each card is set just before the given text, which must start a line.
+POST_REFS = [
+    ("Smith gives three reasons", "EoM"),
+    ("### Bucket brigade", "ScaleMAS"),  # under Figure 7, at the end of the Blackboard section
+]
+refs_missing = []
+for opening, other in POST_REFS:
+    if re.search(rf"^{re.escape(opening)}", text, re.M):
+        text = re.sub(rf"^{re.escape(opening)}", lambda m: f'<PostRef slug="{other}" />\n\n{m.group(0)}', text, count=1, flags=re.M)
+    else:
+        refs_missing.append((opening, other))
+
 front = "\n".join([
     "---",
     "title: Steps Towards Artificial Collective Intelligence",
@@ -237,6 +251,8 @@ open(dest, "w", encoding="utf-8").write(front + text)
 
 # ---- report --------------------------------------------------------------------------------
 print("authors:", authors)
+if refs_missing:
+    print("POST REFS NOT PLACED (their paragraph was not found):", refs_missing)
 people_file = pathlib.Path(__file__).resolve().parent.parent / "content" / "people.toml"
 known = {p["name"] for p in tomllib.loads(people_file.read_text(encoding="utf-8")).get("people", [])}
 missing = [a for a in authors if a not in known]

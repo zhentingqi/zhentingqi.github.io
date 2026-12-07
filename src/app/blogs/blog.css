@@ -573,6 +573,92 @@ body:has(.blog) {
   font-weight: 600;
 }
 
+/* A pointer to another post, set between two paragraphs (<PostRef>). The block has no drawn
+   outline, not even a hairline, and no fill of its own; it is lit from behind by a soft glow in the theme's crimson, which grows on hover,
+   so that the only frame in it is the one around the picture. The whole block is the link. */
+.b-prose a.b-ref {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: center;
+  gap: 20px;
+  margin: 1.8em 0;
+  padding: 14px 20px 14px 14px;
+  border-radius: var(--radius-media);
+  background: var(--paper);
+  box-shadow: 0 0 14px -1px color-mix(in srgb, var(--crimson) 26%, transparent);
+  font-family: var(--ui);
+  color: var(--ink);
+  text-decoration: none;
+  transition: box-shadow 0.25s ease;
+}
+
+.b-prose a.b-ref:hover {
+  box-shadow: 0 0 20px 0 color-mix(in srgb, var(--crimson) 36%, transparent);
+  color: var(--ink);
+}
+
+.b-ref-picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.b-ref-picture img {
+  object-fit: cover;
+}
+
+.b-ref-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.b-ref-kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.b-ref-title {
+  font-family: var(--serif);
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: color 0.15s ease;
+}
+
+a.b-ref:hover .b-ref-title {
+  color: var(--crimson);
+}
+
+.b-ref-description {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 520px) {
+  .b-prose a.b-ref {
+    grid-template-columns: 112px 1fr;
+    gap: 14px;
+    padding: 12px 14px 12px 12px;
+  }
+
+  .b-ref-description {
+    display: none;
+  }
+}
+
 /* The buttons at the top of a post about a paper: paper, arXiv, code, citation. */
 .b-links {
   display: flex;
@@ -993,6 +1079,7 @@ body:has(.blog) {
   --c-blue: #3f6cb8;
   --c-pink: #c24a82;
   --c-green: #55902a;
+  --c-violet: #7c5fb3;
 }
 
 .dark .blog {
@@ -1004,6 +1091,7 @@ body:has(.blog) {
   --c-blue: #86a8e6;
   --c-pink: #e58ab6;
   --c-green: #94c867;
+  --c-violet: #b7a0e6;
 }
 
 .chart-box {

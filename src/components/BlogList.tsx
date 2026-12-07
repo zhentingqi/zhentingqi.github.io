@@ -49,24 +49,15 @@ export function BlogCard({ post, wide = false, className }: { post: PostMeta; wi
     );
 }
 
-/**
- * The Blogs view of the home page: a gallery of posts, two to a row. With an odd number of
- * posts the newest one takes a full row, picture beside text, so the grid never ends on a lone
- * card.
- */
+/** The Blogs view of the home page: a gallery of posts, two to a row, newest first. */
 export default function BlogList({ posts }: { posts: PostMeta[] }) {
-    const leadFirst = posts.length % 2 === 1;
-
     return (
         <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
-            {posts.map((post, index) => {
-                const wide = leadFirst && index === 0;
-                return (
-                    <li key={post.slug} className={cn(wide && 'sm:col-span-2')}>
-                        <BlogCard post={post} wide={wide} />
-                    </li>
-                );
-            })}
+            {posts.map((post) => (
+                <li key={post.slug}>
+                    <BlogCard post={post} />
+                </li>
+            ))}
         </ul>
     );
 }

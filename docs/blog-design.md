@@ -72,8 +72,8 @@ the system Songti / Noto Serif CJK.
 - The home page holds three views under that bar and switches between them in place. About
   has the bio, research, news, and selected publications. Publications lists every paper.
   Blogs is a gallery of every post: cards two to a row, each with the post's preview picture
-  (its card, see "Link previews" below), date, title and description; with an odd number of posts the
-  newest takes a full row. The view is kept in the URL hash (`/#publications`, `/#blogs`).
+  (its card, see "Link previews" below), date, title and description, two to a row with
+  no lead card. The view is kept in the URL hash (`/#publications`, `/#blogs`).
   Switching is animated: the underline in the bar slides to the new tab and the view fades up.
   Moving between pages (into a post from the gallery, or back) fades the new page in the same
   way. Nothing animates when a page first loads.
@@ -100,6 +100,7 @@ the system Songti / Noto Serif CJK.
 | `<Video src caption loop />` | Video with controls; `loop` plays it muted like a GIF, with a pause button. Add `controls` for a progress bar, or `ambient` for no controls at all |
 | `<FigureTabs>` | Several images in one numbered figure, switched by tabs |
 | `<PostLinks paper arxiv code cite />` | The row of buttons at the top of a post about a paper, each with its icon; a button is left out when its address is not given |
+| `<PostRef slug="EoM" />` | A pointer to another post, set between two paragraphs: a tinted block with that post's picture, title and standfirst |
 | `<Embed src title height />` | A self-contained page of the post (a demo kept under `public/blogs/<slug>/`), framed and captioned like a figure. `fit` lets the page report its own height; `minWidth` makes a narrow screen scroll it sideways |
 | `<Callout label>` | A light grey, slightly smaller block. All callouts look the same; the small label (Definition, Takeaway, Comment) says which kind it is |
 | Interactive figures | None yet. Put a client component in `src/components/blog/interactive/`, wrap it in `FigureShell`, and register it in `src/app/blogs/[slug]/page.tsx` |

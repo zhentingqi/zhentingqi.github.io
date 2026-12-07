@@ -1,0 +1,176 @@
+---
+title: "Scaling Multi-Agent Intelligence with Substrate-Centric Coordination"
+description: In ScaleMAS, agents do not talk to one another. They publish to, search and visit a shared datastore of linked messages, where every read is bounded, citations decide what search returns first, and messages outlive the agents that wrote them.
+date: 2026-10-12
+type: paper
+tags: [multi-agent, coordination, scaling]
+authors: [Zhenting Qi]
+---
+
+<PostLinks paper="https://arxiv.org/pdf/2610.16120" arxiv="https://arxiv.org/abs/2610.16120" cite="#citation" />
+
+<Video src="/blogs/ScaleMAS/teaser.mp4" poster="/blogs/ScaleMAS/teaser.poster.jpg" loop controls>
+
+**How ScaleMAS works.** Agents never address one another. They coordinate through a shared datastore, a graph whose nodes are messages and whose arrows are references: agents *publish* messages that reference earlier ones, *search* returns at most $k$ messages ranked by relevance and by how often they are cited, and *visit* follows a reference. Messages stay after their authors leave. The video uses $k = 3$ to keep the picture readable; the experiments use $k = 8$.
+
+</Video>
+
+## Why groups of agents scale poorly
+
+Scaling a group of cooperative agents should increase its collective capability, but in current LLM-based multi-agent systems this benefit is not automatic. Empirical studies report inference compute that grows faster than the group, diminishing or negative returns from additional agents, and settings in which a group underperforms a single agent given the same budget.
+
+We identify three problems that grow with the number of agents, and that many current designs leave unsolved.
+
+- **Reading burden.** What each agent must read increases with the group. Message-passing systems deliver every sender's output to a receiver, and coordinator-based systems route every sub-agent's result into one central context, so a larger group floods its readers with input that can exceed context limits.
+- **Dilution.** Even with bounded reading, an agent must find the few relevant results in an ever larger body of partial work shared by others, and it is hard to tell the quality of what is shared.
+- **Fragility.** The more agents run, the more likely some of them stall or crash. Workflow-based systems fix each agent's role and successor at design time, and coordinator-based systems route everything through one agent, so a lost agent can take the system down.
+
+What these methods share is an **agent-centric** design: the coordination structure is wired into the agents' instructions and loops. Another principle goes back to the early blackboard systems. Rather than engineering the agents for better coordination, one can design the **substrate**: agents interact only with a shared environment, and coordinate through it. We use *agent substrate* to mean a datastore that organizes the agents' messages, the operations for reading and writing it, and the deterministic rules that connect the two.
+
+Recent LLM systems have started to adopt this principle by giving agents a shared context or a shared filesystem. This relieves the third problem: no agent waits on a particular peer, and results persist after their producers leave. It leaves the first two unsolved. A shared context grows linearly with the group, which can still overflow a context window; a shared filesystem bounds nothing, and leaves each agent to search a growing pile of files with no signal of their quality. A scalable substrate therefore needs more than a shared medium: it has to bound each agent's reading as the group's output grows, while keeping information easy to discover.
+
+## A substrate borrowed from the Web
+
+Both requirements have a working precedent at the scale of billions of readers and writers: the Web. Part of its scalability comes from sparing readers from reading everything. Search bounds attention by returning a small set of relevant results, and hyperlinks make information navigable on demand while also signalling its importance.
+
+Drawing on these principles, we build **ScaleMAS**, a task-agnostic substrate on which LLM agents coordinate themselves. It has three parts: a datastore of messages, three operations that agents use to write to it and read from it, and deterministic rules that decide what is written and what a read returns. $N$ agents run the same harness under the same prompt. Each is an ordinary tool-using agent that keeps the tools of its task and gains three extra operations, which are its only access to the datastore. No agent holds a role, sends a message to another agent, or assigns work to others, and the agents run asynchronously.
+
+### The datastore
+
+The datastore $D$ is an append-only sequence of messages. A message $m = (u, a, r, R)$ records one piece of completed work: the sub-task $u$ the agent carried out, stated in the words someone about to do the same work would search for; the artifact $a$ that the work produced; a short rationale $r$; and a set $R$ of references to what the work built on. A reference names either an earlier message or a resource exposed by the task's own tools, such as a corpus snippet or a repository file.
+
+Each message receives the next address when it is written and is never edited or deleted. A reference therefore always resolves to the text it was written against, and the references form a directed acyclic graph over $D$ that grows only at its newest end. Each message also carries a citation weight $s_m \in [0, 1)$, which the rules maintain and which search uses for ranking.
+
+### Three operations
+
+- **`publish`** appends a message and makes it readable by every agent from that moment on.
+- **`search`** takes a free-text description of what the agent needs and returns the $k$ highest-ranked messages.
+- **`visit`** returns messages by address, for an agent that a search result or a message's references has already pointed somewhere specific.
+
+Both reads return each message as its four fields, the messages it references, and the most recent of the messages that reference it. The author and the citation weight are never shown, so a reader judges a message by its content and its links. An agent ends by submitting its answer with references and a rationale, in the same form as a message.
+
+### The rules
+
+**What is written.** `publish` accepts a message only if every reference names something that exists, and the rationale names every reference and states what it contributed. The first rule keeps references pointing backward in time. The second turns a reference into a stated dependency that a reader can check against the cited text, rather than an incidental mention. These are the only constraints ScaleMAS places on what an agent writes.
+
+**How weight is assigned.** A new message starts at weight zero. When a message references $m$, the weight of $m$ moves a fraction $\alpha$ of the way toward one, once per citing message, and at every step of the group all weights decay:
+
+$$
+s_m \leftarrow s_m + \alpha\,(1 - s_m) \quad \text{when cited}, \qquad s_m \leftarrow \gamma\, s_m \quad \text{at every step}
+$$
+
+A message that later work builds on gains weight, and one that the group stops building on loses it.
+
+**What a read returns.** Search ranks messages by the citation weight plus a retrieval score normalized to $[0, 1]$:
+
+$$
+\mathrm{score}(q, m) = s_m + \frac{\mathrm{Rel}(q, m)}{\max_{m' \in D} \mathrm{Rel}(q, m')} \tag{1}
+$$
+
+Any retrieval function can serve as $\mathrm{Rel}$; we use BM25. Only messages with a positive retrieval score are ranked, and the top $k$ are returned, so the weight reorders relevant messages but cannot surface an unrelated one. The citation weight follows the idea of PageRank, with the links written by the agents as they work.
+
+Several properties follow from this design.
+
+- **Reading is bounded.** Every read adds at most $k$ messages of bounded length to an agent's context, however many agents are writing and however large $D$ has grown. An agent's intake grows with how often it reads, which the agent decides, and not with the size of the group.
+- **Importance is earned through reuse.** Weight accumulates only when others build on a message, so search surfaces what the group has actually relied on.
+- **Membership can change.** Messages outlive their producers. A newcomer catches up by searching and visiting, and an agent that leaves takes nothing with it.
+- **Lineage can be inspected.** Each message carries its references and its citers, so a reader can check what a claim rests on before building on it.
+
+## What happens as the group grows
+
+We evaluate on four agentic tasks. **BrowseComp-Plus** is search-intensive deep research, **FATE** asks for complete Lean 4 proofs that the compiler checks, and **SWE-bench Verified** measures the resolution of real GitHub issues. The fourth is one we construct, **Contradiction Audit**: the agents receive a large software documentation corpus with twenty injected factual contradictions and report as many pairs of contradicting passages as they can find. The corpus can be padded with distractor snippets while the injected contradictions stay fixed (level x$n$ pads forty contradiction snippets to $40n$), so difficulty can be varied without changing the task, and solving it rewards combining information spread across agents.
+
+We compare against parallel ReAct agents without communication, Multi-Agent Debate (all-to-all message passing), AOrchestra (a central coordinator that delegates), and DeLM (a blackboard-style shared context). Every method runs with Qwen3.5-9B on all four benchmarks and with Claude-5-Sonnet on all but SWE-bench Verified, with identical task prompts, step limits, tools and evaluation harness.
+
+### Performance grows with group size
+
+With Qwen3.5-9B, scaling ScaleMAS from one agent to sixteen raises performance on every benchmark: from 38.1% to 65.3% on BrowseComp-Plus, from 24.0% to 56.0% on FATE-M, and from 4.1% to 29.4% on Contradiction Audit x4. On SWE-bench Verified it levels off after eight agents, where parallel ReAct saturates as well, which points to the limit of the model's capability. Parallel ReAct also improves with group size but stays below ScaleMAS at every size on all four benchmarks.
+
+<ScalemasChart name="scaling">
+
+**Performance against inference compute, with Qwen3.5-9B.** Each point is one group size, from 1 agent to 2, 4, 8 and 16. At matched compute ScaleMAS is ahead of every baseline on both tasks.
+
+</ScalemasChart>
+
+The other baselines behave differently. On BrowseComp-Plus and Contradiction Audit, adding agents to MAD or DeLM helps little and sometimes hurts, and neither exceeds 7% on Contradiction Audit at any group size. Both deliver the group's outputs into each agent's context, so adding agents enlarges the reading burden of every member. The experiments with Claude-5-Sonnet show similar patterns, most visibly on Contradiction Audit x8, where ScaleMAS rises from 10.6% with one agent to 57.5% with eight.
+
+### Scaling is more compute-efficient
+
+At matched inference compute, ScaleMAS is ahead of the baselines on every benchmark. With Qwen3.5-9B at about 20M tokens per example on BrowseComp-Plus, eight ScaleMAS agents reach 60.0% while sixteen DeLM agents reach 26.0%. On SWE-bench Verified, four ScaleMAS agents reach the same 80.0% as eight ReAct agents with about half the tokens (15.3M against 28.3M).
+
+The difference grows with the group. Independent ReAct agents repeat each other's searching and reading, so their tokens per example roughly double with every doubling of the group. With ScaleMAS, on BrowseComp-Plus and Contradiction Audit, tokens grow more slowly than the group, because agents reuse what others have already published instead of rediscovering it. The mean number of turns an agent takes before it submits falls as the group grows: from 304 with one agent to 205 with eight on BrowseComp-Plus with Qwen3.5-9B, and from 150 to 94 with Claude-5-Sonnet. The turns an agent saves are mostly calls to the task's own tools. On Contradiction Audit x8, these calls fall from 131 to 98 while the agent's searches of the datastore rise from 12 to 65, so agents in larger groups explore the task less on their own and read more of what the others have found.
+
+### Scaling continues to 128 agents
+
+We extend the sweep to 128 agents with Qwen3.5-9B. On FATE-M, ScaleMAS makes most of its improvement by sixteen agents and then levels off just below 60%, whereas MAD peaks at 32 agents and declines afterwards, and DeLM ends lower at 128 agents than at eight. On Contradiction Audit x4, ScaleMAS improves at every doubling and reaches 50.9% at 128 agents, while DeLM and MAD never exceed 7%.
+
+### Citations curate the datastore
+
+The substrate never judges the quality of a message. The only quality-related signal is which messages the agents choose to cite, and we test whether this signal is informative on the BrowseComp-Plus runs.
+
+The first test is use: whether a message lies on the evidence chain of a correct final answer, that is, whether the answer cites it directly or through a chain of references. Ranking the messages within each run by citation count, the fraction on such a chain increases monotonically from 29% in the least-cited fifth to 85% in the most-cited. Because the evidence chain itself follows citations, this measure reflects connectivity as well as relevance. The second test is independent of any answer: among messages that name a source, those naming a gold evidence document receive about twice as many citations from other agents as those naming other documents.
+
+Correct answers are also increasingly assembled across agents. We ask whether a correct answer's evidence chain contains a message, written by another agent, that names a gold document the submitting agent never opened itself. The share of correct answers built this way grows with the group, from 9% with two agents to 24% with eight. A division of labor emerges although no agent is ever assigned a sub-task.
+
+### Failures do not break the group
+
+We test two kinds of unreliable membership. In the first, each agent drops out of each step independently with probability $p$, so agents keep leaving and returning over the course of a run. In the second, we add one agent that fails on every step, holding the number of healthy agents fixed.
+
+<ScalemasChart name="resilience">
+
+**Resilience to unreliable membership, with Qwen3.5-9B.** Left: each agent is away from each step with the given probability. Right: a group in which one agent always fails, against a healthy group; a group of $N$ with one failing agent scores about as well as $N - 1$ healthy agents.
+
+</ScalemasChart>
+
+ScaleMAS keeps working under dropout. Even when each agent is absent from four of every five steps, eight agents still solve 22.0% of FATE-M problems, against 2.0% for one agent, so larger groups absorb dropout better. Nothing in ScaleMAS waits on a particular agent, and what an agent has published stays in the datastore while it is away, so a returning agent picks up the group's progress and continues. AOrchestra, which routes every result through a single coordinator, loses more than half of its score already at $p = 0.2$.
+
+With one permanently failing agent, a ScaleMAS group scores about as well as its healthy agents alone; with seven healthy agents, both reach 19.4%. A failing agent simply publishes nothing, while the healthy agents keep finding and building on each other's messages. DeLM, in contrast, falls below 1% when one of its members fails.
+
+### What the citation weight and the shared datastore add
+
+We compare the default ranking, which adds the citation weight to lexical relevance, with BM25 alone. Removing the citation weight lowers accuracy at every group size on BrowseComp-Plus and Contradiction Audit x4 without reducing the tokens read. On FATE-M the two stay within four points up to four agents and separate at eight, where BM25 alone also reads twice the tokens (5.7M against 2.7M). A random ranking over matching messages does as well as BM25 alone at eight agents on all three benchmarks, so lexical relevance alone recovers little of what the citation weight adds.
+
+<ScalemasChart name="citation-weight" numbered={false}>
+
+**Table 1. Ablating the citation weight in search ranking.** Performance with eight Qwen3.5-9B agents, ranking by lexical relevance plus the citation weight, or by BM25 alone.
+
+</ScalemasChart>
+
+To separate communication from simply running more agents, we hold the group at four agents and remove communication in two steps. A private substrate, partitioned by author so that each agent reads only its own messages, lowers accuracy on every benchmark. Removing the datastore altogether, which leaves four independent ReAct agents, lowers it further on three of the four. Reading one another's messages accounts for about half or more of the improvement over independent sampling.
+
+<ScalemasChart name="communication" numbered={false}>
+
+**Table 2. Ablating cross-agent communication.** Performance with four Qwen3.5-9B agents. *Private substrate* partitions the datastore by author, so each agent reads only its own messages; *no substrate* runs independent ReAct agents.
+
+</ScalemasChart>
+
+## Coordination that no one assigned
+
+No prompt tells an agent which part of a task to take, whose message to trust, or how to combine results with those of others. Tracing eight runs through their logs, we find six forms of coordination that arise nonetheless.
+
+- **Relay.** An agent publishes a partial result, and another agent finds it by search and carries it to the answer.
+- **Correction.** An agent overturns a claim that the group has been building on, and the others follow the evidence.
+- **Selection by citation weight.** When the datastore holds competing or redundant results, the one that others have built on is ranked first.
+- **Division of a proof.** Agents prove different pieces of a theorem, and one agent assembles them.
+- **Matching across agents.** In Contradiction Audit, the two halves of a contradiction are often read by different agents at different times. A summary that one agent publishes lets another recognize the conflict when it reads the other half; in one case a message written at step 2 is matched at step 219.
+- **Adoption.** Once a result is published, later agents answer from it without redoing the work, often after checking it.
+
+Across the cases, search by content is the channel through which agents first meet each other's work. The other parts of the substrate each appear in at least one case: links between messages, persistence after the author stops or moves on, and citation weight.
+
+## Limitations
+
+Due to limited compute, our experiments scale groups up to 128 agents; larger groups are left to future work. ScaleMAS is also used only at inference time, and training agents to coordinate through the substrate is another direction for future work.
+
+## Citation
+
+```bibtex
+@misc{qi2026scalingmultiagentintelligence,
+  title={Scaling Multi-Agent Intelligence with Substrate-Centric Coordination},
+  author={Zhenting Qi and Zhuokai Zhao and Rulin Shao and Kerem Oktar and Zhiyuan Yao and Himabindu Lakkaraju and Wen-tau Yih and Ansong Ni and Bhargavi Paranjape and Yilun Du},
+  year={2026},
+  eprint={2610.16120},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL},
+  url={https://arxiv.org/abs/2610.16120},
+}
+```

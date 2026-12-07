@@ -17,6 +17,8 @@ export interface Axis {
     log?: boolean;
     /** Printed after each tick and each value, such as "%". */
     suffix?: string;
+    /** What to print at each tick instead of the number itself, such as "2M". */
+    tickText?: string[];
 }
 
 export interface Series {
@@ -65,7 +67,9 @@ interface Frame {
 function scale(axis: Axis, from: number, to: number) {
     const on = (v: number) => (axis.log ? Math.log10(v) : v);
     const [lo, hi] = [on(axis.min), on(axis.max)];
-    return (v: number) => from + ((on(v) - lo) / (hi - lo)) * (to - from);
+    // Rounded to a hundredth of a unit: a logarithm comes out a hair differently in Node and in
+    // a browser, and the page drawn on the server has to match the one drawn in the browser.
+    return (v: number) => Math.round((from + ((on(v) - lo) / (hi - lo)) * (to - from)) * 100) / 100;
 }
 
 /** The little box of numbers that follows the pointer. It keeps to the side the pointer is not on. */
@@ -117,12 +121,11 @@ function Axes({ frame, x, y, xText }: { frame: Frame; x?: Axis; y: Axis; xText?:
             <line className="chart-axis" x1={frame.left} x2={frame.width - frame.right} y1={floor} y2={floor} />
             {x &&
                 sx &&
-                x.ticks.map((tick) => (
+                x.ticks.map((tick, i) => (
                     <g key={tick}>
                         <line className="chart-axis" x1={sx(tick)} x2={sx(tick)} y1={floor} y2={floor + 4} />
                         <text x={sx(tick)} y={floor + 16} textAnchor="middle">
-                            {tick}
-                            {x.suffix}
+                            {x.tickText?.[i] ?? `${tick}${x.suffix ?? ''}`}
                         </text>
                     </g>
                 ))}
@@ -360,6 +363,91 @@ export function BarChart({ groups, bars, y, digits = 1, scientific, labels, tilt
                         title={groups[hover]}
                         rows={bars.flatMap((set) => (set.values[hover] === null ? [] : [{ name: set.name, color: set.colors?.[hover] ?? set.color, value: say(set.values[hover] as number) }]))}
                         note={notes?.[hover]}
+                    />
+                )}
+            </div>
+        </div>
+    );
+}
+
+export interface Trail {
+    name: string;
+    color: string;
+    /** The points in order, each [x, y]. */
+    points: [number, number][];
+    /** What each point stands for, such as "8 agents"; shown on hover. */
+    labels?: (string | undefined)[];
+    width?: number;
+    /** A larger dot, for the trail the chart is about. */
+    bold?: boolean;
+}
+
+interface TrailChartProps {
+    x: Axis;
+    y: Axis;
+    trails: Trail[];
+    /** How the two numbers of a point are named and printed on hover. */
+    xName: string;
+    yName: string;
+    xShow?: (value: number) => string;
+    digits?: number;
+    width?: number;
+    height?: number;
+    title?: ReactNode;
+    legend?: boolean;
+}
+
+/**
+ * Lines whose points do not share x values, such as accuracy against compute, where every
+ * method spends a different amount. Pointing near a point shows that point alone.
+ */
+export function TrailChart({ x, y, trails, xName, yName, xShow = (v) => String(v), digits = 1, width = 420, height = 320, title, legend = true }: TrailChartProps) {
+    const [hover, setHover] = useState<[number, number] | null>(null);
+    const frame: Frame = { width, height, left: y.label ? 52 : 40, right: 14, top: 10, bottom: x.label ? 44 : 26 };
+    const sx = scale(x, frame.left, width - frame.right);
+    const sy = scale(y, height - frame.bottom, frame.top);
+
+    const move = (event: PointerEvent<SVGSVGElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        const px = ((event.clientX - box.left) / box.width) * width;
+        const py = ((event.clientY - box.top) / box.height) * height;
+        let best: [number, number] | null = null;
+        let nearest = 46 ** 2; // further than this from every point, nothing is shown
+        trails.forEach((trail, t) =>
+            trail.points.forEach(([vx, vy], i) => {
+                const gap = (sx(vx) - px) ** 2 + (sy(vy) - py) ** 2;
+                if (gap < nearest) [nearest, best] = [gap, [t, i]];
+            }),
+        );
+        setHover(best);
+    };
+
+    const picked = hover ? trails[hover[0]] : null;
+    const point = picked && hover ? picked.points[hover[1]] : null;
+    return (
+        <div className="chart-box">
+            {title && <p className="chart-title">{title}</p>}
+            {legend && <Legend items={trails.map((trail) => ({ name: trail.name, color: trail.color }))} />}
+            <div className="chart-wrap">
+                <svg className={`chart ${width > 600 ? 'chart-wide' : 'chart-small'}`} viewBox={`0 0 ${width} ${height}`} onPointerMove={move} onPointerLeave={() => setHover(null)} role="img">
+                    <Axes frame={frame} x={x} y={y} />
+                    {trails.map((trail, t) => (
+                        <g key={trail.name} style={{ color: trail.color }} opacity={picked && picked !== trail ? 0.45 : 1}>
+                            <path className="chart-line" d={`M${trail.points.map(([vx, vy]) => `${sx(vx).toFixed(1)} ${sy(vy).toFixed(1)}`).join('L')}`} strokeWidth={trail.width ?? (trail.bold ? 2.6 : 1.6)} />
+                            {trail.points.map(([vx, vy], i) => (
+                                <circle key={i} cx={sx(vx)} cy={sy(vy)} r={hover?.[0] === t && hover[1] === i ? 5.4 : trail.bold ? 4 : 3} fill="currentColor" stroke="var(--paper)" strokeWidth={1.2} />
+                            ))}
+                        </g>
+                    ))}
+                </svg>
+                {picked && point && hover && (
+                    <Tip
+                        at={sx(point[0]) / width}
+                        title={[picked.name, picked.labels?.[hover[1]]].filter(Boolean).join(', ')}
+                        rows={[
+                            { name: yName, color: picked.color, value: `${show(point[1], digits)}${y.suffix ?? ''}` },
+                            { name: xName, color: picked.color, value: xShow(point[0]) },
+                        ]}
                     />
                 )}
             </div>

@@ -105,6 +105,8 @@ LLM systems use a few kinds of boards. In a **shared context**, all agents read 
 
 </Figure>
 
+<PostRef slug="ScaleMAS" />
+
 ### Bucket brigade
 
 Agents take turns, one step at a time, and each picks up the work where the last one stopped. The name comes from the bucket brigade algorithm for classifier systems ([Holland 1985](https://www.taylorfrancis.com/chapters/edit/10.4324/9781315799674-1/properties-bucket-brigade-algorithm-john-holland)). There, rules bid for the right to act, and each winner pays its bid to the rule that set up its turn, so credit flows back along the chain. [Baum (1999)](https://doi.org/10.1023/A:1007593124513) later built an economy of programs on this idea, and Economy of Minds ([Qi et al. 2026b](https://arxiv.org/abs/2606.02859)) and Market-based Post-training (MPT; [Xu et al. 2026a](https://arxiv.org/abs/2610.22322)) brought it to LLM agents. Seen this way, an ordinary ReAct agent is a special case of bucket brigade: only one member keeps picking up its own work. Since only one agent acts at a time, adding agents widens the range of skills and makes the team more tolerant of failures, but it does not make the work go faster.
@@ -432,6 +434,8 @@ What about when the members themselves are intelligent? Human societies show th
 - **Open-source software.** Thousands of contributors improve a single codebase, such as the Linux kernel, through small changes reviewed and tested one at a time, sparing anyone from having to read the entire repository.
 
 The economy is one great example that we can dive a bit deeper into. In Adam Smith’s pin factory story ([Smith 1776](https://www.econlib.org/library/Smith/smWN.html), The Wealth of Nations, Book I, Chapters 1–3), ten workers who split pin-making into about eighteen steps turn out some 48,000 pins a day, while each working alone could not make even twenty. No one planned this split. It grew slowly out of people starting to **trade** with one another, and the more people there are to trade with, the finer it gets (Figure 26).
+
+<PostRef slug="EoM" />
 
 Smith gives three reasons why the division of labor pays off:
 
