@@ -19,6 +19,17 @@
       <category>scaling</category>
     </item>
     <item>
+      <title>Scaling Multi-Agent Intelligence with Substrate-Centric Coordination</title>
+      <link>https://zhentingqi.github.io/blogs/ScaleMAS/</link>
+      <guid isPermaLink="true">https://zhentingqi.github.io/blogs/ScaleMAS/</guid>
+      <pubDate>Mon, 12 Oct 2026 12:00:00 GMT</pubDate>
+      <description>In ScaleMAS, agents do not talk to one another. They publish to, search and visit a shared datastore of linked messages, where every read is bounded, citations decide what search returns first, and messages outlive the agents that wrote them.</description>
+      <category>Paper walkthrough</category>
+      <category>multi-agent</category>
+      <category>coordination</category>
+      <category>scaling</category>
+    </item>
+    <item>
       <title>Economy of Minds: Emerging Multi-Agent Intelligence with Economic Interactions</title>
       <link>https://zhentingqi.github.io/blogs/EoM/</link>
       <guid isPermaLink="true">https://zhentingqi.github.io/blogs/EoM/</guid>
