@@ -577,6 +577,7 @@ body:has(.blog) {
    outline, not even a hairline, and no fill of its own; it is lit from behind by a soft glow in the theme's crimson, which grows on hover,
    so that the only frame in it is the one around the picture. The whole block is the link. */
 .b-prose a.b-ref {
+  position: relative;
   display: grid;
   grid-template-columns: 200px 1fr;
   align-items: center;
@@ -589,13 +590,29 @@ body:has(.blog) {
   font-family: var(--ui);
   color: var(--ink);
   text-decoration: none;
-  /* The glow comes up and dies down slowly, so that it reads as light and not as a switch. */
-  transition: box-shadow 0.5s ease-in-out;
+}
+
+/* The brighter glow of the hovered card is a second shadow laid over the first, and only its
+   opacity changes. A shadow that changes size has to be painted again on every frame, which
+   stutters; a layer that fades is handled by the compositor and stays smooth. */
+.b-prose a.b-ref::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 20px 1px color-mix(in srgb, var(--crimson) 24%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease-in-out;
+  will-change: opacity;
 }
 
 .b-prose a.b-ref:hover {
-  box-shadow: 0 0 20px 0 color-mix(in srgb, var(--crimson) 36%, transparent);
   color: var(--ink);
+}
+
+.b-prose a.b-ref:hover::after {
+  opacity: 1;
 }
 
 .b-ref-picture {
