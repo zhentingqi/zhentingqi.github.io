@@ -19,11 +19,13 @@ export default function WechatButton({ src, className, iconClassName }: { src: s
     const root = useRef<HTMLSpanElement>(null);
     const open = hovered || pinned;
     // The code is centered under the button, then pushed back inside the window if it would
-    // stick out (on a phone the button can sit close to either edge).
-    const [left, setLeft] = useState(0);
+    // stick out (on a phone the button can sit close to either edge). It is placed while hidden
+    // too: a hidden card still counts toward the page's width, and one hanging past the right
+    // edge would let a phone scroll sideways. Until it is measured it lines up with the
+    // button's right edge, which never sticks out on the right.
+    const [left, setLeft] = useState<number | null>(null);
 
     useLayoutEffect(() => {
-        if (!open) return;
         const place = () => {
             const rect = root.current?.getBoundingClientRect();
             if (!rect) return;
@@ -34,7 +36,7 @@ export default function WechatButton({ src, className, iconClassName }: { src: s
         place();
         window.addEventListener('resize', place);
         return () => window.removeEventListener('resize', place);
-    }, [open]);
+    }, [open]); // placed again on opening, in case the page has shifted since
 
     useEffect(() => {
         if (!open) return;
@@ -83,7 +85,7 @@ export default function WechatButton({ src, className, iconClassName }: { src: s
                     'absolute top-full z-30 pt-2 transition-[opacity,transform,visibility] duration-150',
                     open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0',
                 )}
-                style={{ left, width: CARD_WIDTH }}
+                style={left === null ? { right: 0, width: CARD_WIDTH } : { left, width: CARD_WIDTH }}
             >
                 <span className="block rounded-lg border border-line bg-white p-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
                     <Image src={src} alt="QR code to add Zhenting Qi on WeChat" width={164} height={164} className="block h-[164px] w-[164px]" />

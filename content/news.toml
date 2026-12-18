@@ -1,4 +1,8 @@
 [[news]]
+date = "2026-12"
+content = "Our papers [_Learning Self-Orchestration in Decentralized Agent Swarms_](https://openreview.net/forum?id=djP0t66gCd) and [_Scaling Multi-Agent Intelligence with Substrate-Centric Coordination_](https://openreview.net/forum?id=70D4hbURD3) have been accepted to ICLR 2027."
+
+[[news]]
 date = "2026-11"
 content = "We posted a new essay about collective intelligence, [_Steps Towards Artificial Collective Intelligence_](/blogs/steps-towards-artificial-collective-intelligence/)."
 
