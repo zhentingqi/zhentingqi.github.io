@@ -27,6 +27,8 @@ export interface Publication {
   pmid?: string;
   url?: string;
   code?: string;
+  /** The post about this paper on this site, as a path ("/blogs/EoM/"). */
+  blog?: string;
   pdfUrl?: string;
   tags: string[];
   keywords?: string[];

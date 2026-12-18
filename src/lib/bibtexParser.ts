@@ -80,6 +80,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
       pages: tags.pages,
       doi: tags.doi,
       code: tags.code,
+      blog: tags.blog,
       abstract: cleanBibTeXString(tags.abstract),
       description: cleanBibTeXString(tags.description),
       note: cleanBibTeXString(tags.note) || undefined,
@@ -97,7 +98,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
       pdfUrl: tags.pdf || (tags.arxiv ? convertArxivToPdf(tags.arxiv) : (tags.url && tags.url.includes('arxiv.org') ? convertArxivToPdf(tags.url) : undefined)),
       
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'award', 'venue', 'abstract']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'blog', 'award', 'venue', 'abstract']),
     };
     
     // Clean up undefined fields

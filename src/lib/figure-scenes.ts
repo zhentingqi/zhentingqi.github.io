@@ -416,6 +416,77 @@ export const SCENES: Record<string, () => Scene> = {
         };
     },
 
+    // A robot arm and the future it imagines, frame by frame (left to right is later). Each frame
+    // holds where the cup will be in space, not only how it looks; the red line is that motion,
+    // which the arm's action must agree with. The broken line is a candidate that does not.
+    s4ndbox2027: () => {
+        const xs = [-1.3, 0.1, 1.5, 2.9];
+        // Where the cup is in each frame: its depth and its height off the floor.
+        const path: [number, number][] = [
+            [1.7, 0],
+            [1.3, 0.8],
+            [1.0, 1.3],
+            [0.8, 0.7],
+        ];
+        const drift: [number, number][] = [
+            [1.7, 0],
+            [2.0, 1.1],
+            [2.3, 1.8],
+            [2.5, 2.0],
+        ];
+        const at = ([z, y]: [number, number], i: number) => v(xs[i], y + 0.2, z);
+        const hand = v(-2.2, 1.3, 1.7);
+        return {
+            items: [
+                xs.map((x) => wall(x, -0.2, x, 3.2, 2.6, { clear: true, faint: true })),
+                path.map(([z, y], i) => box(xs[i], z, 0.4, 0.4, 0.4, { y })),
+                line(path.map(at), { red: true }),
+                path.map((p, i) => dot(at(p, i), { red: true, r: 0.07 })),
+                line(drift.map(at), { dashed: true }),
+                box(-3.4, 1.0, 0.9, 0.9, 0.35),
+                box(-3.4, 1.0, 0.32, 0.32, 1.9, { y: 0.35 }),
+                line([v(-3.4, 2.25, 1.0), v(-2.6, 2.1, 1.4), hand]),
+                dot(hand, { r: 0.1 }),
+                hop(hand, at(path[0], 0), 0.3),
+            ],
+        };
+    },
+
+    // Memory kept as a filesystem: folders for the kinds of memory, each a stack of files. The
+    // agent finds a short text record (red) and follows it back to the picture it was written from.
+    mfm2027: () => {
+        const root: XZ = [-0.3, -1.2];
+        const folders: [number, number, number][] = [
+            [-3.0, 1.2, 4],
+            [-1.5, 1.6, 3],
+            [0.0, 1.8, 5],
+            [1.5, 1.6, 2],
+            [3.0, 1.2, 3],
+        ];
+        const files = (x: number, z: number, n: number, red = -1) =>
+            Array.from({ length: n }, (_, i) => tile(x, z, 0.8, 0.6, 0.12 + 0.16 * i, { red: i === red, shade: i === n - 1 && i !== red ? 1.4 : undefined }));
+        const record = v(0.0, 0.12 + 0.16 * 4, 1.8);
+        const pictures: XZ[] = [
+            [-1.1, 3.9],
+            [0.4, 4.1],
+            [1.9, 3.9],
+        ];
+        const picture = (i: number) => v(pictures[i][0], 0.9, pictures[i][1]);
+        return {
+            items: [
+                mark(root[0], root[1], { r: 0.16 }),
+                folders.map(([x, z]) => line([v(root[0], 0, root[1]), v(x, 0, z - 0.4)], { floor: true })),
+                folders.flatMap(([x, z, n], i) => files(x, z, n, i === 2 ? n - 1 : -1)),
+                pictures.map(([x, z]) => wall(x - 0.55, z, x + 0.55, z, 1.1, { y: 0.35, shade: 2.2 })),
+                hop(record, picture(1), 0.5, { red: true }),
+                hop(v(folders[1][0], 0.5, folders[1][1]), picture(0), 0.5, { faint: true }),
+                hop(v(folders[3][0], 0.45, folders[3][1]), picture(2), 0.5, { faint: true }),
+                box(-2.4, -1.4, 0.6, 0.6, 0.8),
+                hop(v(-2.4, 0.8, -1.4), record, 0.7, { dashed: true }),
+            ],
+        };
+    },
+
     // The positions of a drafted block of tokens. A fixed schedule (the broken line) weights them
     // by position alone; here the weight goes to the position that is holding acceptance back.
     dpace2026: () => {

@@ -74,8 +74,10 @@ function Pill({ children, href, onClick, active }: { children: React.ReactNode; 
             ? 'border-crimson bg-crimson-wash text-crimson'
             : 'border-line text-muted hover:border-crimson hover:text-crimson'
     );
+    // A page of this site (a blog post) opens in the same tab; anything else in a new one.
+    const external = href && !href.startsWith('/');
     return href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        <a href={href} {...(external && { target: '_blank', rel: 'noopener noreferrer' })} className={className}>
             {children}
         </a>
     ) : (
@@ -216,6 +218,7 @@ export default function PublicationItem({ pub, wide = false }: { pub: Publicatio
                                 BibTeX
                             </Pill>
                         )}
+                        {pub.blog && <Pill href={pub.blog}>Blog</Pill>}
                     </div>
                 </div>
             </div>
